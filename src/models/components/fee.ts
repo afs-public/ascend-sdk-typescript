@@ -73,6 +73,7 @@ export enum FeeType {
   Confirm = "CONFIRM",
   Clearing = "CLEARING",
   PromotionalCreditClawback = "PROMOTIONAL_CREDIT_CLAWBACK",
+  Settlement = "SETTLEMENT",
 }
 /**
  * The type of fee being assessed

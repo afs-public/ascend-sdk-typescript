@@ -30,4 +30,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `Tpj`                  | TPJ                    |
 | `Wire`                 | WIRE                   |
 | `ExternalAch`          | EXTERNAL_ACH           |
+| `HoldingsGroup`        | HOLDINGS_GROUP         |
 | -                      | `Unrecognized<string>` |

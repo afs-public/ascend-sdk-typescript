@@ -19,4 +19,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `TenderOfferTypeUnspecified`  | TENDER_OFFER_TYPE_UNSPECIFIED |
 | `OddLotTender`                | ODD_LOT_TENDER                |
 | `DutchAuction`                | DUTCH_AUCTION                 |
+| `SelfTender`                  | SELF_TENDER                   |
 | -                             | `Unrecognized<string>`        |

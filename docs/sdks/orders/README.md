@@ -10,6 +10,7 @@
 * [getOrder](#getorder) - Get Order
 * [cancelOrder](#cancelorder) - Cancel Order
 * [setExtraReportingData](#setextrareportingdata) - Set Extra Reporting Data
+* [reportRejectedOrder](#reportrejectedorder) - Report Rejected Order
 * [listCorrespondentOrders](#listcorrespondentorders) - List Correspondent Orders
 
 ## createOrder
@@ -489,6 +490,138 @@ run();
 | Error Type         | Status Code        | Content Type       |
 | ------------------ | ------------------ | ------------------ |
 | errors.Status      | 400, 401, 403, 404 | application/json   |
+| errors.Status      | 500, 503           | application/json   |
+| errors.SDKError    | 4XX, 5XX           | \*/\*              |
+
+## reportRejectedOrder
+
+Reports an order that was rejected before an Apex order ID was assigned, so Apex can file a CAT report on the correspondent's behalf.
+
+ Use this when no Apex order ID exists — either because the order never reached Apex (e.g., connectivity failure) or because Apex rejected it synchronously at the API layer. If the order exists in Apex's system (any status), use SetExtraReportingData instead.
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="OrderService_ReportRejectedOrder" method="post" path="/trading/v1/accounts/{account_id}/orders:reportRejected" -->
+```typescript
+import { Apexascend } from "@apexfintechsolutions/ascend-sdk";
+import {
+  AssetType,
+  OrderCreateIdentifierType,
+  OrderType,
+  RejectInitiator,
+  Side,
+  TimeInForce,
+} from "@apexfintechsolutions/ascend-sdk/models/components";
+
+const apexascend = new Apexascend({
+  security: {
+    apiKey: "ABCDEFGHIJ0123456789abcdefghij0123456789",
+    serviceAccountCreds: {
+      privateKey: "-----BEGIN PRIVATE KEY--{OMITTED FOR BREVITY}",
+      name: "FinFirm",
+      organization: "correspondents/00000000-0000-0000-0000-000000000000",
+      type: "serviceAccount",
+    },
+  },
+});
+
+async function run() {
+  const result = await apexascend.orders.reportRejectedOrder({
+    cancelConfirmedTime: new Date("2025-12-13T15:28:17.262732Z"),
+    order: {
+      assetType: AssetType.Equity,
+      clientOrderId: "a6d5258b-6b23-478a-8145-98e79d60427a",
+      identifier: "SBUX",
+      identifierType: OrderCreateIdentifierType.Symbol,
+      orderType: OrderType.Market,
+      side: Side.Buy,
+      timeInForce: TimeInForce.Day,
+    },
+    parent: "accounts/01HBRQ5BW6ZAY4BNWP4GWRD80X",
+    rejectInitiator: RejectInitiator.Firm,
+  }, "01HBRQ5BW6ZAY4BNWP4GWRD80X");
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { ApexascendCore } from "@apexfintechsolutions/ascend-sdk/core.js";
+import { ordersReportRejectedOrder } from "@apexfintechsolutions/ascend-sdk/funcs/ordersReportRejectedOrder.js";
+import {
+  AssetType,
+  OrderCreateIdentifierType,
+  OrderType,
+  RejectInitiator,
+  Side,
+  TimeInForce,
+} from "@apexfintechsolutions/ascend-sdk/models/components";
+
+// Use `ApexascendCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const apexascend = new ApexascendCore({
+  security: {
+    apiKey: "ABCDEFGHIJ0123456789abcdefghij0123456789",
+    serviceAccountCreds: {
+      privateKey: "-----BEGIN PRIVATE KEY--{OMITTED FOR BREVITY}",
+      name: "FinFirm",
+      organization: "correspondents/00000000-0000-0000-0000-000000000000",
+      type: "serviceAccount",
+    },
+  },
+});
+
+async function run() {
+  const res = await ordersReportRejectedOrder(apexascend, {
+    cancelConfirmedTime: new Date("2025-12-13T15:28:17.262732Z"),
+    order: {
+      assetType: AssetType.Equity,
+      clientOrderId: "a6d5258b-6b23-478a-8145-98e79d60427a",
+      identifier: "SBUX",
+      identifierType: OrderCreateIdentifierType.Symbol,
+      orderType: OrderType.Market,
+      side: Side.Buy,
+      timeInForce: TimeInForce.Day,
+    },
+    parent: "accounts/01HBRQ5BW6ZAY4BNWP4GWRD80X",
+    rejectInitiator: RejectInitiator.Firm,
+  }, "01HBRQ5BW6ZAY4BNWP4GWRD80X");
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("ordersReportRejectedOrder failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                      | Type                                                                                                                                                                           | Required                                                                                                                                                                       | Description                                                                                                                                                                    | Example                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `accountId`                                                                                                                                                                    | *string*                                                                                                                                                                       | :heavy_check_mark:                                                                                                                                                             | The account id.                                                                                                                                                                | [object Object]                                                                                                                                                                |
+| `reportRejectedOrderRequestCreate`                                                                                                                                             | [components.ReportRejectedOrderRequestCreate](../../models/components/reportrejectedorderrequestcreate.md)                                                                     | :heavy_check_mark:                                                                                                                                                             | N/A                                                                                                                                                                            |                                                                                                                                                                                |
+| `options`                                                                                                                                                                      | RequestOptions                                                                                                                                                                 | :heavy_minus_sign:                                                                                                                                                             | Used to set various options for making HTTP requests.                                                                                                                          |                                                                                                                                                                                |
+| `options.fetchOptions`                                                                                                                                                         | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                        | :heavy_minus_sign:                                                                                                                                                             | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed. |                                                                                                                                                                                |
+| `options.retries`                                                                                                                                                              | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                  | :heavy_minus_sign:                                                                                                                                                             | Enables retrying HTTP requests under certain failure conditions.                                                                                                               |                                                                                                                                                                                |
+
+### Response
+
+**Promise\<[operations.OrderServiceReportRejectedOrderResponse](../../models/operations/orderservicereportrejectedorderresponse.md)\>**
+
+### Errors
+
+| Error Type         | Status Code        | Content Type       |
+| ------------------ | ------------------ | ------------------ |
+| errors.Status      | 400, 401, 403, 409 | application/json   |
 | errors.Status      | 500, 503           | application/json   |
 | errors.SDKError    | 4XX, 5XX           | \*/\*              |
 

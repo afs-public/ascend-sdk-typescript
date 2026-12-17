@@ -42,4 +42,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `Settlement`                     | SETTLEMENT                       |
 | `TransferLocation`               | TRANSFER_LOCATION                |
 | `ControlDepository`              | CONTROL_DEPOSITORY               |
+| `AveragePrice`                   | AVERAGE_PRICE                    |
 | -                                | `Unrecognized<string>`           |

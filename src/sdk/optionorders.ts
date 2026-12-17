@@ -5,6 +5,7 @@
 import { optionOrdersCancelOptionOrder } from "../funcs/optionOrdersCancelOptionOrder.js";
 import { optionOrdersCreateOptionOrder } from "../funcs/optionOrdersCreateOptionOrder.js";
 import { optionOrdersGetOptionOrder } from "../funcs/optionOrdersGetOptionOrder.js";
+import { optionOrdersReportRejectedOptionOrder } from "../funcs/optionOrdersReportRejectedOptionOrder.js";
 import { optionOrdersSetOptionExtraReportingData } from "../funcs/optionOrdersSetOptionExtraReportingData.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
 import * as components from "../models/components/index.js";
@@ -99,6 +100,28 @@ export class OptionOrders extends ClientSDK {
       setOptionExtraReportingDataRequestCreate,
       accountId,
       optionOrderId,
+      options,
+    ));
+  }
+
+  /**
+   * Report Rejected Option Order
+   *
+   * @remarks
+   * Reports an option order that was rejected before an Apex order ID was assigned, so Apex can file a CAT report on the correspondent's behalf.
+   *
+   *  Use this when no Apex order ID exists — either because the option order never reached Apex (e.g., connectivity failure) or because Apex rejected it synchronously at the API layer. If the option order exists in Apex's system (any status), use SetOptionExtraReportingData instead. For non-option orders, use OrderService.ReportRejectedOrder instead.
+   */
+  async reportRejectedOptionOrder(
+    reportRejectedOptionOrderRequestCreate:
+      components.ReportRejectedOptionOrderRequestCreate,
+    accountId: string,
+    options?: RequestOptions,
+  ): Promise<operations.OptionOrderServiceReportRejectedOptionOrderResponse> {
+    return unwrapAsync(optionOrdersReportRejectedOptionOrder(
+      this,
+      reportRejectedOptionOrderRequestCreate,
+      accountId,
       options,
     ));
   }

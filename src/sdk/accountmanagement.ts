@@ -15,6 +15,7 @@ import { accountManagementGetNote } from "../funcs/accountManagementGetNote.js";
 import { accountManagementListAccounts } from "../funcs/accountManagementListAccounts.js";
 import { accountManagementListAvailableRestrictions } from "../funcs/accountManagementListAvailableRestrictions.js";
 import { accountManagementListNotes } from "../funcs/accountManagementListNotes.js";
+import { accountManagementListRestrictions } from "../funcs/accountManagementListRestrictions.js";
 import { accountManagementRemoveParty } from "../funcs/accountManagementRemoveParty.js";
 import { accountManagementReplaceParty } from "../funcs/accountManagementReplaceParty.js";
 import { accountManagementUpdateAccount } from "../funcs/accountManagementUpdateAccount.js";
@@ -326,6 +327,23 @@ export class AccountManagement extends ClientSDK {
     return unwrapAsync(accountManagementListAvailableRestrictions(
       this,
       accountId,
+      options,
+    ));
+  }
+
+  /**
+   * List Restrictions
+   *
+   * @remarks
+   * Gets a list of Restrictions on an Account, including both active and historical restrictions.
+   */
+  async listRestrictions(
+    request: operations.AccountsListRestrictionsRequest,
+    options?: RequestOptions,
+  ): Promise<operations.AccountsListRestrictionsResponse> {
+    return unwrapAsync(accountManagementListRestrictions(
+      this,
+      request,
       options,
     ));
   }

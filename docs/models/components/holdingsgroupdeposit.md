@@ -1,0 +1,20 @@
+# HoldingsGroupDeposit
+
+A Holdings Group (FCA) deposit. Funds are moved from the FCA Omni account to a customer's holdings group account.
+
+## Example Usage
+
+```typescript
+import { HoldingsGroupDeposit } from "@apexfintechsolutions/ascend-sdk/models/components";
+
+let value: HoldingsGroupDeposit = {};
+```
+
+## Fields
+
+| Field                                                                                                                      | Type                                                                                                                       | Required                                                                                                                   | Description                                                                                                                | Example                                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `amount`                                                                                                                   | [components.HoldingsGroupDepositAmount](../../models/components/holdingsgroupdepositamount.md)                             | :heavy_minus_sign:                                                                                                         | The amount of the transfer being deposited into the holdings group account in USD                                          | {<br/>"value": "100.00"<br/>}                                                                                              |
+| `clientTransferId`                                                                                                         | *string*                                                                                                                   | :heavy_minus_sign:                                                                                                         | External identifier supplied by the API caller. Each request must have a unique pairing of client_transfer_id and account. | ABC-123                                                                                                                    |
+| `name`                                                                                                                     | *string*                                                                                                                   | :heavy_minus_sign:                                                                                                         | Full name of the Holdings Group deposit resource, which contains holdings group id and deposit id                          | holdingsGroups/01H8FB90ZRRFWXB4XC2JPJ1D4Y/deposits/20260430000001                                                          |
+| `state`                                                                                                                    | [components.HoldingsGroupDepositState](../../models/components/holdingsgroupdepositstate.md)                               | :heavy_minus_sign:                                                                                                         | The state of the Holdings Group deposit                                                                                    |                                                                                                                            |

@@ -1,6 +1,6 @@
 # EstimatedGrossAmount
 
-The principal amount involved, which is the notional value of the underlying assets that would be exchanged for the given quantity
+The estimated principal amount exchanged for the given quantity and limit price, excluding accrued interest. This dollar amount already reflects the applicable principal factor; do not apply the factor again.
 
 ## Example Usage
 

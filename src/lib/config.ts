@@ -75,9 +75,9 @@ export function serverURLFromOptions(options: SDKOptions): URL | null {
 
 export const SDK_METADATA = {
   language: "typescript",
-  openapiDocVersion: "v1:20261012:uat:fb5b9d92ca9a",
-  sdkVersion: "1.8.14",
+  openapiDocVersion: "v1:20261212:uat:3cc8dcf487ed",
+  sdkVersion: "1.9.0",
   genVersion: "2.691.6",
   userAgent:
-    "speakeasy-sdk/typescript 1.8.14 2.691.6 v1:20261012:uat:fb5b9d92ca9a @apexfintechsolutions/ascend-sdk",
+    "speakeasy-sdk/typescript 1.9.0 2.691.6 v1:20261212:uat:3cc8dcf487ed @apexfintechsolutions/ascend-sdk",
 } as const;

@@ -19,6 +19,12 @@ import {
   DateCreate$outboundSchema,
 } from "./datecreate.js";
 import {
+  ForeignIdentificationCreate,
+  ForeignIdentificationCreate$inboundSchema,
+  ForeignIdentificationCreate$Outbound,
+  ForeignIdentificationCreate$outboundSchema,
+} from "./foreignidentificationcreate.js";
+import {
   PhoneNumberCreate,
   PhoneNumberCreate$inboundSchema,
   PhoneNumberCreate$Outbound,
@@ -115,6 +121,10 @@ export type BeneficiaryCreate = {
    * Family name of a natural person; Required if the beneficiary is a natural person.
    */
   familyName?: string | undefined;
+  /**
+   * Foreign identification
+   */
+  foreignIdentification?: ForeignIdentificationCreate | undefined;
   /**
    * The given name of a natural person; Conventionally known as 'first name' in most English-speaking countries.Required if the beneficiary is a natural person.
    */
@@ -278,6 +288,7 @@ export const BeneficiaryCreate$inboundSchema: z.ZodType<
   entity_name: z.string().optional(),
   entity_type: BeneficiaryCreateEntityType$inboundSchema.optional(),
   family_name: z.string().optional(),
+  foreign_identification: ForeignIdentificationCreate$inboundSchema.optional(),
   given_name: z.string().optional(),
   mailing_address: PostalAddressCreate$inboundSchema.optional(),
   middle_names: z.string().optional(),
@@ -292,6 +303,7 @@ export const BeneficiaryCreate$inboundSchema: z.ZodType<
     "entity_name": "entityName",
     "entity_type": "entityType",
     "family_name": "familyName",
+    "foreign_identification": "foreignIdentification",
     "given_name": "givenName",
     "mailing_address": "mailingAddress",
     "middle_names": "middleNames",
@@ -310,6 +322,7 @@ export type BeneficiaryCreate$Outbound = {
   entity_name?: string | undefined;
   entity_type?: string | undefined;
   family_name?: string | undefined;
+  foreign_identification?: ForeignIdentificationCreate$Outbound | undefined;
   given_name?: string | undefined;
   mailing_address?: PostalAddressCreate$Outbound | undefined;
   middle_names?: string | undefined;
@@ -331,6 +344,7 @@ export const BeneficiaryCreate$outboundSchema: z.ZodType<
   entityName: z.string().optional(),
   entityType: BeneficiaryCreateEntityType$outboundSchema.optional(),
   familyName: z.string().optional(),
+  foreignIdentification: ForeignIdentificationCreate$outboundSchema.optional(),
   givenName: z.string().optional(),
   mailingAddress: PostalAddressCreate$outboundSchema.optional(),
   middleNames: z.string().optional(),
@@ -345,6 +359,7 @@ export const BeneficiaryCreate$outboundSchema: z.ZodType<
     entityName: "entity_name",
     entityType: "entity_type",
     familyName: "family_name",
+    foreignIdentification: "foreign_identification",
     givenName: "given_name",
     mailingAddress: "mailing_address",
     middleNames: "middle_names",

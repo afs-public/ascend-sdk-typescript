@@ -37,6 +37,10 @@ export type EventMessage = {
    */
   eventType?: string | undefined;
   /**
+   * The firm ID related to the event
+   */
+  firmId?: string | undefined;
+  /**
    * A unique identifier for the event
    */
   messageId?: string | undefined;
@@ -66,6 +70,7 @@ export const EventMessage$inboundSchema: z.ZodType<
   correspondent_id: z.string().optional(),
   data: z.nullable(z.record(z.any())).optional(),
   event_type: z.string().optional(),
+  firm_id: z.string().optional(),
   message_id: z.string().optional(),
   name: z.string().optional(),
   partition_key: z.string().optional(),
@@ -79,6 +84,7 @@ export const EventMessage$inboundSchema: z.ZodType<
     "client_id": "clientId",
     "correspondent_id": "correspondentId",
     "event_type": "eventType",
+    "firm_id": "firmId",
     "message_id": "messageId",
     "partition_key": "partitionKey",
     "publish_time": "publishTime",
@@ -93,6 +99,7 @@ export type EventMessage$Outbound = {
   correspondent_id?: string | undefined;
   data?: { [k: string]: any } | null | undefined;
   event_type?: string | undefined;
+  firm_id?: string | undefined;
   message_id?: string | undefined;
   name?: string | undefined;
   partition_key?: string | undefined;
@@ -111,6 +118,7 @@ export const EventMessage$outboundSchema: z.ZodType<
   correspondentId: z.string().optional(),
   data: z.nullable(z.record(z.any())).optional(),
   eventType: z.string().optional(),
+  firmId: z.string().optional(),
   messageId: z.string().optional(),
   name: z.string().optional(),
   partitionKey: z.string().optional(),
@@ -122,6 +130,7 @@ export const EventMessage$outboundSchema: z.ZodType<
     clientId: "client_id",
     correspondentId: "correspondent_id",
     eventType: "event_type",
+    firmId: "firm_id",
     messageId: "message_id",
     partitionKey: "partition_key",
     publishTime: "publish_time",

@@ -355,6 +355,10 @@ export type TradeAllocation = {
    */
   commissionAmount?: TradeAllocationCommissionAmount | null | undefined;
   /**
+   * The ID of the trade allocation that replaced this one. It is set on the original trade allocation of a finished rebook when that allocation was booked from a stand-in account: the allocation is REBOOKED and its position is on the trade allocation named here. It is empty on every other trade allocation. When a REBOOKED trade allocation booked from a stand-in account has it empty, either the replacement did not book or its ID was not recorded; contact Apex with the request_id of the rebook to find out which.
+   */
+  correctionTradeAllocationId?: string | undefined;
+  /**
    * Executing broker of the trade allocation.
    */
   executingBroker?: string | undefined;
@@ -1311,6 +1315,7 @@ export const TradeAllocation$inboundSchema: z.ZodType<
   commission_amount: z.nullable(
     z.lazy(() => TradeAllocationCommissionAmount$inboundSchema),
   ).optional(),
+  correction_trade_allocation_id: z.string().optional(),
   executing_broker: z.string().optional(),
   execution_time: z.nullable(
     z.string().datetime({ offset: true }).transform(v => new Date(v)),
@@ -1361,6 +1366,7 @@ export const TradeAllocation$inboundSchema: z.ZodType<
     "broker_capacity": "brokerCapacity",
     "client_order_id": "clientOrderId",
     "commission_amount": "commissionAmount",
+    "correction_trade_allocation_id": "correctionTradeAllocationId",
     "executing_broker": "executingBroker",
     "execution_time": "executionTime",
     "from_account_id": "fromAccountId",
@@ -1398,6 +1404,7 @@ export type TradeAllocation$Outbound = {
     | TradeAllocationCommissionAmount$Outbound
     | null
     | undefined;
+  correction_trade_allocation_id?: string | undefined;
   executing_broker?: string | undefined;
   execution_time?: string | null | undefined;
   fees?: Array<BookingFee$Outbound> | undefined;
@@ -1447,6 +1454,7 @@ export const TradeAllocation$outboundSchema: z.ZodType<
   commissionAmount: z.nullable(
     z.lazy(() => TradeAllocationCommissionAmount$outboundSchema),
   ).optional(),
+  correctionTradeAllocationId: z.string().optional(),
   executingBroker: z.string().optional(),
   executionTime: z.nullable(z.date().transform(v => v.toISOString()))
     .optional(),
@@ -1496,6 +1504,7 @@ export const TradeAllocation$outboundSchema: z.ZodType<
     brokerCapacity: "broker_capacity",
     clientOrderId: "client_order_id",
     commissionAmount: "commission_amount",
+    correctionTradeAllocationId: "correction_trade_allocation_id",
     executingBroker: "executing_broker",
     executionTime: "execution_time",
     fromAccountId: "from_account_id",

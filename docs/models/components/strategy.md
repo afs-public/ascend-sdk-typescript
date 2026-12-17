@@ -32,4 +32,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `CommodityTrading`     | COMMODITY_TRADING      |
 | `CtaManagedFutures`    | CTA_MANAGED_FUTURES    |
 | `Other`                | OTHER                  |
+| `DistressedSecurities` | DISTRESSED_SECURITIES  |
 | -                      | `Unrecognized<string>` |

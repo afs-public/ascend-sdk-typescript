@@ -20,7 +20,7 @@ import {
 } from "./datecreate.js";
 
 /**
- * The type of the identifier provided in the identifier field. Please include an identifier_type if you are using an identifier. (-- api-linter: core::0140::abbreviations=disabled   aip.dev/not-precedent: Aligning with apex api standard for identifiers)
+ * The type of the identifier provided in the identifier field. Please include an identifier_type if you are using an identifier.
  */
 export enum SearchClosedLotsRequestCreateIdentifierType {
   IdentifierTypeUnspecified = "IDENTIFIER_TYPE_UNSPECIFIED",
@@ -29,7 +29,7 @@ export enum SearchClosedLotsRequestCreateIdentifierType {
   Cusip = "CUSIP",
 }
 /**
- * The type of the identifier provided in the identifier field. Please include an identifier_type if you are using an identifier. (-- api-linter: core::0140::abbreviations=disabled   aip.dev/not-precedent: Aligning with apex api standard for identifiers)
+ * The type of the identifier provided in the identifier field. Please include an identifier_type if you are using an identifier.
  */
 export type SearchClosedLotsRequestCreateIdentifierTypeOpen = OpenEnum<
   typeof SearchClosedLotsRequestCreateIdentifierType
@@ -50,11 +50,11 @@ export type SearchClosedLotsRequestCreate = {
    */
   endTradeDate?: DateCreate | undefined;
   /**
-   * The security identifiers (see identifier_type) to filter closed lots for one or more securities. If not specified, closed lots meeting all other request criteria are returned regardless of security. (-- api-linter: core::0140::abbreviations=disabled   aip.dev/not-precedent: Aligning with apex api standard for identifiers)
+   * The security identifiers (see identifier_type) to filter closed lots for one or more securities. If not specified, closed lots meeting all other request criteria are returned regardless of security.
    */
   identifier?: string | undefined;
   /**
-   * The type of the identifier provided in the identifier field. Please include an identifier_type if you are using an identifier. (-- api-linter: core::0140::abbreviations=disabled   aip.dev/not-precedent: Aligning with apex api standard for identifiers)
+   * The type of the identifier provided in the identifier field. Please include an identifier_type if you are using an identifier.
    */
   identifierType?: SearchClosedLotsRequestCreateIdentifierTypeOpen | undefined;
   /**

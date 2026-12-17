@@ -26,6 +26,7 @@ export type SubscriberListPushSubscriptionDeliveriesRequest = {
    *  `last_response`
    *  `last_send_time`
    *  `duration`
+   *  *If `event_publish_time` is not specified, a default will be set for the current day at midnight US Central Time.
    */
   filter?: string | undefined;
   /**

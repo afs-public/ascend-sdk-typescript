@@ -140,7 +140,7 @@ export type OrderCommission = {
 };
 
 /**
- * The sum of order quantity & price, across all fills, reported in the currency specified in the order. (This will be rounded to 2 decimal places for USD currencies). Will be absent if an order has no fill information.
+ * The sum of quantity x price across all fills, reported in the currency specified in the order. For Fixed Income assets each fill contributes face quantity x percentage-of-par price / 100; fills are summed exactly and the total is rounded once (to 2 decimal places for USD currencies). Will be absent if an order has no fill information.
  */
 export type CumulativeNotionalValue = {
   /**
@@ -658,7 +658,7 @@ export type Order = {
    */
   createTime?: Date | null | undefined;
   /**
-   * The sum of order quantity & price, across all fills, reported in the currency specified in the order. (This will be rounded to 2 decimal places for USD currencies). Will be absent if an order has no fill information.
+   * The sum of quantity x price across all fills, reported in the currency specified in the order. For Fixed Income assets each fill contributes face quantity x percentage-of-par price / 100; fills are summed exactly and the total is rounded once (to 2 decimal places for USD currencies). Will be absent if an order has no fill information.
    */
   cumulativeNotionalValue?: CumulativeNotionalValue | null | undefined;
   /**

@@ -643,10 +643,6 @@ export type LegalEntity = {
    */
   taxFormId?: string | undefined;
   /**
-   * The full U.S. tax ID for a related entity; Must be provided with `EIN` tax ID type
-   */
-  taxId?: string | undefined;
-  /**
    * The last four characters of the related person's tax identifier; Masked/truncated to "last four" in most usage contexts to preserve data privacy.
    */
   taxIdLastFour?: string | undefined;
@@ -1803,7 +1799,6 @@ export const LegalEntity$inboundSchema: z.ZodType<
   related_document_ids: z.array(z.string()).optional(),
   revocable_trust: z.boolean().optional(),
   tax_form_id: z.string().optional(),
-  tax_id: z.string().optional(),
   tax_id_last_four: z.string().optional(),
   tax_id_type: LegalEntityTaxIdType$inboundSchema.optional(),
   tax_profile: z.nullable(z.lazy(() => LegalEntityTaxProfile$inboundSchema))
@@ -1839,7 +1834,6 @@ export const LegalEntity$inboundSchema: z.ZodType<
     "related_document_ids": "relatedDocumentIds",
     "revocable_trust": "revocableTrust",
     "tax_form_id": "taxFormId",
-    "tax_id": "taxId",
     "tax_id_last_four": "taxIdLastFour",
     "tax_id_type": "taxIdType",
     "tax_profile": "taxProfile",
@@ -1879,7 +1873,6 @@ export type LegalEntity$Outbound = {
   related_document_ids?: Array<string> | undefined;
   revocable_trust?: boolean | undefined;
   tax_form_id?: string | undefined;
-  tax_id?: string | undefined;
   tax_id_last_four?: string | undefined;
   tax_id_type?: string | undefined;
   tax_profile?: LegalEntityTaxProfile$Outbound | null | undefined;
@@ -1929,7 +1922,6 @@ export const LegalEntity$outboundSchema: z.ZodType<
   relatedDocumentIds: z.array(z.string()).optional(),
   revocableTrust: z.boolean().optional(),
   taxFormId: z.string().optional(),
-  taxId: z.string().optional(),
   taxIdLastFour: z.string().optional(),
   taxIdType: LegalEntityTaxIdType$outboundSchema.optional(),
   taxProfile: z.nullable(z.lazy(() => LegalEntityTaxProfile$outboundSchema))
@@ -1965,7 +1957,6 @@ export const LegalEntity$outboundSchema: z.ZodType<
     relatedDocumentIds: "related_document_ids",
     revocableTrust: "revocable_trust",
     taxFormId: "tax_form_id",
-    taxId: "tax_id",
     taxIdLastFour: "tax_id_last_four",
     taxIdType: "tax_id_type",
     taxProfile: "tax_profile",

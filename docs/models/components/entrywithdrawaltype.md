@@ -25,4 +25,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `Ict`                              | ICT                                |
 | `Journal`                          | JOURNAL                            |
 | `ExternalAch`                      | EXTERNAL_ACH                       |
+| `HoldingsGroup`                    | HOLDINGS_GROUP                     |
 | -                                  | `Unrecognized<string>`             |

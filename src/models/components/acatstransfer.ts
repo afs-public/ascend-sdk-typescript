@@ -151,6 +151,10 @@ export enum RejectCode {
   RejectCodeFailReversal = "REJECT_CODE_FAIL_REVERSAL",
   RejectCodeReclaim = "REJECT_CODE_RECLAIM",
   RejectCodeMutualFundCleanup = "REJECT_CODE_MUTUAL_FUND_CLEANUP",
+  RejectCodePositionTransferFundDeliverer =
+    "REJECT_CODE_POSITION_TRANSFER_FUND_DELIVERER",
+  RejectCodePositionTransferFundReceiver =
+    "REJECT_CODE_POSITION_TRANSFER_FUND_RECEIVER",
 }
 /**
  * The reject code

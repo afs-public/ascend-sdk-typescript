@@ -9,7 +9,6 @@ import { EnrollAccountRequestCreate, EnrollmentCreateType } from "@apexfintechso
 
 let value: EnrollAccountRequestCreate = {
   enrollment: {
-    principalApproverId: "02HB7N66WW02WL3B6B9W29K0HW",
     type: EnrollmentCreateType.RegistrationIndividual,
   },
 };

@@ -55,6 +55,7 @@ export enum DeactivateEnrollmentRequestCreateEnrollmentType {
   RegistrationFutures = "REGISTRATION_FUTURES",
   EventContractsKalshi = "EVENT_CONTRACTS_KALSHI",
   RegistrationCustodialIraRoth = "REGISTRATION_CUSTODIAL_IRA_ROTH",
+  RegistrationHoldingsGroup = "REGISTRATION_HOLDINGS_GROUP",
 }
 /**
  * **Field Dependencies:**

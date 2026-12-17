@@ -3,7 +3,13 @@
  */
 
 import * as z from "zod";
+import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
+import {
+  catchUnrecognizedEnum,
+  OpenEnum,
+  Unrecognized,
+} from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -12,6 +18,25 @@ import {
   DecimalCreate$Outbound,
   DecimalCreate$outboundSchema,
 } from "./decimalcreate.js";
+
+/**
+ * The type of the simulated check
+ */
+export enum CheckType {
+  CheckTypeUnspecified = "CHECK_TYPE_UNSPECIFIED",
+  Business = "BUSINESS",
+  Certified = "CERTIFIED",
+  Corporate = "CORPORATE",
+  Foreign = "FOREIGN",
+  Official = "OFFICIAL",
+  Other = "OTHER",
+  Personal = "PERSONAL",
+  Treasury = "TREASURY",
+}
+/**
+ * The type of the simulated check
+ */
+export type CheckTypeOpen = OpenEnum<typeof CheckType>;
 
 /**
  * Request to simulate a check deposit FOR TESTING ONLY!
@@ -28,10 +53,46 @@ export type SimulateCreateCheckDepositRequestCreate = {
    */
   amount: DecimalCreate;
   /**
+   * The type of the simulated check
+   */
+  checkType?: CheckTypeOpen | undefined;
+  /**
    * The parent account of the check deposit
    */
   parent: string;
 };
+
+/** @internal */
+export const CheckType$inboundSchema: z.ZodType<
+  CheckTypeOpen,
+  z.ZodTypeDef,
+  unknown
+> = z
+  .union([
+    z.nativeEnum(CheckType),
+    z.string().transform(catchUnrecognizedEnum),
+  ]);
+
+/** @internal */
+export const CheckType$outboundSchema: z.ZodType<
+  CheckTypeOpen,
+  z.ZodTypeDef,
+  CheckTypeOpen
+> = z.union([
+  z.nativeEnum(CheckType),
+  z.string().and(z.custom<Unrecognized<string>>()),
+]);
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace CheckType$ {
+  /** @deprecated use `CheckType$inboundSchema` instead. */
+  export const inboundSchema = CheckType$inboundSchema;
+  /** @deprecated use `CheckType$outboundSchema` instead. */
+  export const outboundSchema = CheckType$outboundSchema;
+}
 
 /** @internal */
 export const SimulateCreateCheckDepositRequestCreate$inboundSchema: z.ZodType<
@@ -40,12 +101,18 @@ export const SimulateCreateCheckDepositRequestCreate$inboundSchema: z.ZodType<
   unknown
 > = z.object({
   amount: DecimalCreate$inboundSchema,
+  check_type: CheckType$inboundSchema.optional(),
   parent: z.string(),
+}).transform((v) => {
+  return remap$(v, {
+    "check_type": "checkType",
+  });
 });
 
 /** @internal */
 export type SimulateCreateCheckDepositRequestCreate$Outbound = {
   amount: DecimalCreate$Outbound;
+  check_type?: string | undefined;
   parent: string;
 };
 
@@ -56,7 +123,12 @@ export const SimulateCreateCheckDepositRequestCreate$outboundSchema: z.ZodType<
   SimulateCreateCheckDepositRequestCreate
 > = z.object({
   amount: DecimalCreate$outboundSchema,
+  checkType: CheckType$outboundSchema.optional(),
   parent: z.string(),
+}).transform((v) => {
+  return remap$(v, {
+    checkType: "check_type",
+  });
 });
 
 /**

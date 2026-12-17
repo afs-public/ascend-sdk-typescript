@@ -1,0 +1,23 @@
+# PreIpoCompanyPrice
+
+PreIpoCompanyPrice record for a pre-IPO company.
+
+## Example Usage
+
+```typescript
+import { PreIpoCompanyPrice } from "@apexfintechsolutions/ascend-sdk/models/components";
+
+let value: PreIpoCompanyPrice = {};
+```
+
+## Fields
+
+| Field                                                                                            | Type                                                                                             | Required                                                                                         | Description                                                                                      | Example                                                                                          |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `companyUrl`                                                                                     | *string*                                                                                         | :heavy_minus_sign:                                                                               | Issuer website URL.<br/><br/> This field may be null.                                            | https://example.com                                                                              |
+| `currencyCode`                                                                                   | *string*                                                                                         | :heavy_minus_sign:                                                                               | Currency code (EUR, AUD, USD, etc.).<br/><br/> This field may be null.                           | USD                                                                                              |
+| `date`                                                                                           | [components.AltsPreIpoCompanyPriceDate](../../models/components/altspreipocompanypricedate.md)   | :heavy_minus_sign:                                                                               | Composite price date.                                                                            | {<br/>"day": 15,<br/>"month": 3,<br/>"year": 2024<br/>}                                          |
+| `name`                                                                                           | *string*                                                                                         | :heavy_minus_sign:                                                                               | The resource name of the price. Format: preIpoCompanies/{pre_ipo_company}/prices/{price}         | preIpoCompanies/770e8400-e29b-41d4-a716-446655440002/prices/550e8400-e29b-41d4-a716-446655440000 |
+| `preIpoCompanyId`                                                                                | *string*                                                                                         | :heavy_minus_sign:                                                                               | PreIPO Company association ID.                                                                   | 770e8400-e29b-41d4-a716-446655440002                                                             |
+| `price`                                                                                          | [components.PreIpoCompanyPricePrice](../../models/components/preipocompanypriceprice.md)         | :heavy_minus_sign:                                                                               | Broker-contributed composite price.<br/><br/> This field may be null if no price is available.   | {<br/>"value": "125.50"<br/>}                                                                    |
+| `priceId`                                                                                        | *string*                                                                                         | :heavy_minus_sign:                                                                               | Unique identifier of this record.                                                                | 550e8400-e29b-41d4-a716-446655440000                                                             |

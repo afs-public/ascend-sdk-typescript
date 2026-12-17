@@ -25,6 +25,12 @@ import {
   CatReporterInformationUpdate$outboundSchema,
 } from "./catreporterinformationupdate.js";
 import {
+  FinancialSourceUpdate,
+  FinancialSourceUpdate$inboundSchema,
+  FinancialSourceUpdate$Outbound,
+  FinancialSourceUpdate$outboundSchema,
+} from "./financialsourceupdate.js";
+import {
   IdentifierUpdate,
   IdentifierUpdate$inboundSchema,
   IdentifierUpdate$Outbound,
@@ -133,6 +139,10 @@ export type AccountRequestUpdate = {
    */
   primaryRegisteredRepId?: string | undefined;
   /**
+   * Describes the origins of funds deposited into this account for KYC purposes; Each entry names one source category with an optional elaboration; Foreign and enhanced-due-diligence enrollments also capture this as free text on their enrollment metadata
+   */
+  sourcesOfFunds?: Array<FinancialSourceUpdate> | undefined;
+  /**
    * The account tax profile.
    */
   taxProfile?: AccountTaxProfileUpdate | undefined;
@@ -200,6 +210,7 @@ export const AccountRequestUpdate$inboundSchema: z.ZodType<
   originating_account_id: z.string().optional(),
   parties: z.array(PartyRequestUpdate$inboundSchema).optional(),
   primary_registered_rep_id: z.string().optional(),
+  sources_of_funds: z.array(FinancialSourceUpdate$inboundSchema).optional(),
   tax_profile: AccountTaxProfileUpdate$inboundSchema.optional(),
   trusted_contacts: z.array(TrustedContactUpdate$inboundSchema).optional(),
   wrap_fee_billed: z.boolean().optional(),
@@ -213,6 +224,7 @@ export const AccountRequestUpdate$inboundSchema: z.ZodType<
     "investment_profile": "investmentProfile",
     "originating_account_id": "originatingAccountId",
     "primary_registered_rep_id": "primaryRegisteredRepId",
+    "sources_of_funds": "sourcesOfFunds",
     "tax_profile": "taxProfile",
     "trusted_contacts": "trustedContacts",
     "wrap_fee_billed": "wrapFeeBilled",
@@ -233,6 +245,7 @@ export type AccountRequestUpdate$Outbound = {
   originating_account_id?: string | undefined;
   parties?: Array<PartyRequestUpdate$Outbound> | undefined;
   primary_registered_rep_id?: string | undefined;
+  sources_of_funds?: Array<FinancialSourceUpdate$Outbound> | undefined;
   tax_profile?: AccountTaxProfileUpdate$Outbound | undefined;
   trusted_contacts?: Array<TrustedContactUpdate$Outbound> | undefined;
   wrap_fee_billed?: boolean | undefined;
@@ -258,6 +271,7 @@ export const AccountRequestUpdate$outboundSchema: z.ZodType<
   originatingAccountId: z.string().optional(),
   parties: z.array(PartyRequestUpdate$outboundSchema).optional(),
   primaryRegisteredRepId: z.string().optional(),
+  sourcesOfFunds: z.array(FinancialSourceUpdate$outboundSchema).optional(),
   taxProfile: AccountTaxProfileUpdate$outboundSchema.optional(),
   trustedContacts: z.array(TrustedContactUpdate$outboundSchema).optional(),
   wrapFeeBilled: z.boolean().optional(),
@@ -271,6 +285,7 @@ export const AccountRequestUpdate$outboundSchema: z.ZodType<
     investmentProfile: "investment_profile",
     originatingAccountId: "originating_account_id",
     primaryRegisteredRepId: "primary_registered_rep_id",
+    sourcesOfFunds: "sources_of_funds",
     taxProfile: "tax_profile",
     trustedContacts: "trusted_contacts",
     wrapFeeBilled: "wrap_fee_billed",

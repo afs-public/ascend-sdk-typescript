@@ -27,4 +27,6 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `StockReward`             | STOCK_REWARD              |
 | `TokenizationTransfer`    | TOKENIZATION_TRANSFER     |
 | `Escheatment`             | ESCHEATMENT               |
+| `RetirementJournal`       | RETIREMENT_JOURNAL        |
+| `PositionTransfer`        | POSITION_TRANSFER         |
 | -                         | `Unrecognized<string>`    |

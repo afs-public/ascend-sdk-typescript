@@ -11,6 +11,7 @@ import { AlternativeAccountAccreditation } from "./alternativeaccountaccreditati
 import { AlternativeInvestmentDocuments } from "./alternativeinvestmentdocuments.js";
 import { AlternativeInvestments } from "./alternativeinvestments.js";
 import { AlternativeOrders } from "./alternativeorders.js";
+import { AlternativeProspectiveOfferings } from "./alternativeprospectiveofferings.js";
 import { Assets } from "./assets.js";
 import { AssetTradingConfig } from "./assettradingconfig.js";
 import { Authentication } from "./authentication.js";
@@ -24,6 +25,9 @@ import { DataRetrieval } from "./dataretrieval.js";
 import { EnrollmentsAndAgreements } from "./enrollmentsandagreements.js";
 import { FeesAndCredits } from "./feesandcredits.js";
 import { FixedIncomePricing } from "./fixedincomepricing.js";
+import { HoldingsGroupManagement } from "./holdingsgroupmanagement.js";
+import { HoldingsGroupTransfers } from "./holdingsgrouptransfers.js";
+import { IndicationOfInterests } from "./indicationofinterests.js";
 import { InstantCashTransferICT } from "./instantcashtransferict.js";
 import { Investigations } from "./investigations.js";
 import { InvestorDocs } from "./investordocs.js";
@@ -37,6 +41,7 @@ import { PositionJournals } from "./positionjournals.js";
 import { PreIPOCompanies } from "./preipocompanies.js";
 import { PreIPOFundingRounds } from "./preipofundingrounds.js";
 import { PreIPONewsEvents } from "./preiponewsevents.js";
+import { PreIPOPrices } from "./preipoprices.js";
 import { PreIPOResearchDocuments } from "./preiporesearchdocuments.js";
 import { Reader } from "./reader.js";
 import { Retirements } from "./retirements.js";
@@ -85,6 +90,13 @@ export class Apexascend extends ClientSDK {
     ));
   }
 
+  private _holdingsGroupManagement?: HoldingsGroupManagement;
+  get holdingsGroupManagement(): HoldingsGroupManagement {
+    return (this._holdingsGroupManagement ??= new HoldingsGroupManagement(
+      this._options,
+    ));
+  }
+
   private _investigations?: Investigations;
   get investigations(): Investigations {
     return (this._investigations ??= new Investigations(this._options));
@@ -107,6 +119,18 @@ export class Apexascend extends ClientSDK {
     ));
   }
 
+  private _holdingsGroupTransfers?: HoldingsGroupTransfers;
+  get holdingsGroupTransfers(): HoldingsGroupTransfers {
+    return (this._holdingsGroupTransfers ??= new HoldingsGroupTransfers(
+      this._options,
+    ));
+  }
+
+  private _testSimulation?: TestSimulation;
+  get testSimulation(): TestSimulation {
+    return (this._testSimulation ??= new TestSimulation(this._options));
+  }
+
   private _retirements?: Retirements;
   get retirements(): Retirements {
     return (this._retirements ??= new Retirements(this._options));
@@ -125,11 +149,6 @@ export class Apexascend extends ClientSDK {
   private _checks?: Checks;
   get checks(): Checks {
     return (this._checks ??= new Checks(this._options));
-  }
-
-  private _testSimulation?: TestSimulation;
-  get testSimulation(): TestSimulation {
-    return (this._testSimulation ??= new TestSimulation(this._options));
   }
 
   private _wires?: Wires;
@@ -206,6 +225,13 @@ export class Apexascend extends ClientSDK {
       new AlternativeInvestmentDocuments(this._options));
   }
 
+  private _indicationOfInterests?: IndicationOfInterests;
+  get indicationOfInterests(): IndicationOfInterests {
+    return (this._indicationOfInterests ??= new IndicationOfInterests(
+      this._options,
+    ));
+  }
+
   private _preIPOCompanies?: PreIPOCompanies;
   get preIPOCompanies(): PreIPOCompanies {
     return (this._preIPOCompanies ??= new PreIPOCompanies(this._options));
@@ -228,6 +254,17 @@ export class Apexascend extends ClientSDK {
     return (this._preIPOFundingRounds ??= new PreIPOFundingRounds(
       this._options,
     ));
+  }
+
+  private _preIPOPrices?: PreIPOPrices;
+  get preIPOPrices(): PreIPOPrices {
+    return (this._preIPOPrices ??= new PreIPOPrices(this._options));
+  }
+
+  private _alternativeProspectiveOfferings?: AlternativeProspectiveOfferings;
+  get alternativeProspectiveOfferings(): AlternativeProspectiveOfferings {
+    return (this._alternativeProspectiveOfferings ??=
+      new AlternativeProspectiveOfferings(this._options));
   }
 
   private _tradeBooking?: TradeBooking;

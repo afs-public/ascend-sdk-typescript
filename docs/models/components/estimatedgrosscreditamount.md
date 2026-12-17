@@ -1,6 +1,6 @@
 # EstimatedGrossCreditAmount
 
-Customer disclosure of the estimated gross credit (fee / markup) amount retained by broker based given the price adjustment schedule configured for orders executed in a principal capacity for a given quantity, and limit price. This amount is priced into the estimated_gross_credit_amount and is not separately charged explicitly.
+Customer disclosure of the estimated gross credit (fee / markup) retained by the broker under the price adjustment schedule for a principal-capacity order of the given quantity and limit price. This dollar amount already reflects the applicable principal factor. Do not apply the factor again or add this disclosure amount to estimated_net_amount as an additional charge.
 
 ## Example Usage
 

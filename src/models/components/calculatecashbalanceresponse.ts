@@ -47,9 +47,19 @@ export type AvailableLiquidityAmount = {
 };
 
 /**
- * The account's fully paid unsettled funds in USD. Fully paid unsettled funds are proceeds from sales of assets paid for with cash and not bought on margin. If `include_fully_paid_unsettled_funds` is `false`, this value is **subtracted** from `open_balance_amount` and `open_liquidity_amount` to calculate `available_cash_to_withdraw_amount` and `available_liquidity_amount`. This value is always non-negative.
+ * The account's fully paid unsettled funds in USD. This value is always non-negative. A realtime value of zero may mean the amount was not computed; it does not necessarily mean there are no unsettled sale proceeds.
  */
 export type FullyPaidUnsettledFundsAmount = {
+  /**
+   * The decimal value, as a string; Refer to [Google’s Decimal type protocol buffer](https://github.com/googleapis/googleapis/blob/40203ca1880849480bbff7b8715491060bbccdf1/google/type/decimal.proto#L33) for details
+   */
+  value?: string | undefined;
+};
+
+/**
+ * The account's real-time available cash to withdraw without margin borrowing, in USD. Cash deposit holds are applied to this balance. This value can be negative. Returned for accounts eligible for live balances when fully leveraged withdrawal calculations are enabled. Otherwise, this field is omitted.
+ */
+export type NoLeverageAvailableCashToWithdrawAmount = {
   /**
    * The decimal value, as a string; Refer to [Google’s Decimal type protocol buffer](https://github.com/googleapis/googleapis/blob/40203ca1880849480bbff7b8715491060bbccdf1/google/type/decimal.proto#L33) for details
    */
@@ -156,14 +166,14 @@ export type CalculateCashBalanceResponse = {
    */
   availableLiquidityAmount?: AvailableLiquidityAmount | null | undefined;
   /**
-   * The account's fully paid unsettled funds in USD. Fully paid unsettled funds are proceeds from sales of assets paid for with cash and not bought on margin. If `include_fully_paid_unsettled_funds` is `false`, this value is **subtracted** from `open_balance_amount` and `open_liquidity_amount` to calculate `available_cash_to_withdraw_amount` and `available_liquidity_amount`. This value is always non-negative.
+   * The account's fully paid unsettled funds in USD. This value is always non-negative. A realtime value of zero may mean the amount was not computed; it does not necessarily mean there are no unsettled sale proceeds.
    */
   fullyPaidUnsettledFundsAmount?:
     | FullyPaidUnsettledFundsAmount
     | null
     | undefined;
   /**
-   * Whether fully paid unsettled funds are included in balances.
+   * Whether fully paid unsettled funds are included in available balances. When false, the reported amount is deducted when calculating `available_cash_to_withdraw_amount` and `available_liquidity_amount` for CASH accounts.
    */
   includeFullyPaidUnsettledFunds?: boolean | undefined;
   /**
@@ -189,6 +199,13 @@ export type CalculateCashBalanceResponse = {
    */
   intradayWithdrawals?:
     | Array<CalculateCashBalanceResponseTransferSummary>
+    | undefined;
+  /**
+   * The account's real-time available cash to withdraw without margin borrowing, in USD. Cash deposit holds are applied to this balance. This value can be negative. Returned for accounts eligible for live balances when fully leveraged withdrawal calculations are enabled. Otherwise, this field is omitted.
+   */
+  noLeverageAvailableCashToWithdrawAmount?:
+    | NoLeverageAvailableCashToWithdrawAmount
+    | null
     | undefined;
   /**
    * The account's starting cash balance for the day in USD as calculated by the margin system. It is used as the base to calculate `available_cash_to_withdraw_amount`. This value is always non-negative.
@@ -417,6 +434,71 @@ export function fullyPaidUnsettledFundsAmountFromJSON(
     jsonString,
     (x) => FullyPaidUnsettledFundsAmount$inboundSchema.parse(JSON.parse(x)),
     `Failed to parse 'FullyPaidUnsettledFundsAmount' from JSON`,
+  );
+}
+
+/** @internal */
+export const NoLeverageAvailableCashToWithdrawAmount$inboundSchema: z.ZodType<
+  NoLeverageAvailableCashToWithdrawAmount,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  value: z.string().optional(),
+});
+
+/** @internal */
+export type NoLeverageAvailableCashToWithdrawAmount$Outbound = {
+  value?: string | undefined;
+};
+
+/** @internal */
+export const NoLeverageAvailableCashToWithdrawAmount$outboundSchema: z.ZodType<
+  NoLeverageAvailableCashToWithdrawAmount$Outbound,
+  z.ZodTypeDef,
+  NoLeverageAvailableCashToWithdrawAmount
+> = z.object({
+  value: z.string().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace NoLeverageAvailableCashToWithdrawAmount$ {
+  /** @deprecated use `NoLeverageAvailableCashToWithdrawAmount$inboundSchema` instead. */
+  export const inboundSchema =
+    NoLeverageAvailableCashToWithdrawAmount$inboundSchema;
+  /** @deprecated use `NoLeverageAvailableCashToWithdrawAmount$outboundSchema` instead. */
+  export const outboundSchema =
+    NoLeverageAvailableCashToWithdrawAmount$outboundSchema;
+  /** @deprecated use `NoLeverageAvailableCashToWithdrawAmount$Outbound` instead. */
+  export type Outbound = NoLeverageAvailableCashToWithdrawAmount$Outbound;
+}
+
+export function noLeverageAvailableCashToWithdrawAmountToJSON(
+  noLeverageAvailableCashToWithdrawAmount:
+    NoLeverageAvailableCashToWithdrawAmount,
+): string {
+  return JSON.stringify(
+    NoLeverageAvailableCashToWithdrawAmount$outboundSchema.parse(
+      noLeverageAvailableCashToWithdrawAmount,
+    ),
+  );
+}
+
+export function noLeverageAvailableCashToWithdrawAmountFromJSON(
+  jsonString: string,
+): SafeParseResult<
+  NoLeverageAvailableCashToWithdrawAmount,
+  SDKValidationError
+> {
+  return safeParse(
+    jsonString,
+    (x) =>
+      NoLeverageAvailableCashToWithdrawAmount$inboundSchema.parse(
+        JSON.parse(x),
+      ),
+    `Failed to parse 'NoLeverageAvailableCashToWithdrawAmount' from JSON`,
   );
 }
 
@@ -900,6 +982,9 @@ export const CalculateCashBalanceResponse$inboundSchema: z.ZodType<
   intraday_withdrawals: z.array(
     CalculateCashBalanceResponseTransferSummary$inboundSchema,
   ).optional(),
+  no_leverage_available_cash_to_withdraw_amount: z.nullable(
+    z.lazy(() => NoLeverageAvailableCashToWithdrawAmount$inboundSchema),
+  ).optional(),
   open_balance_amount: z.nullable(z.lazy(() => OpenBalanceAmount$inboundSchema))
     .optional(),
   open_buy_orders: z.array(
@@ -942,6 +1027,8 @@ export const CalculateCashBalanceResponse$inboundSchema: z.ZodType<
     "intraday_deposits": "intradayDeposits",
     "intraday_returns": "intradayReturns",
     "intraday_withdrawals": "intradayWithdrawals",
+    "no_leverage_available_cash_to_withdraw_amount":
+      "noLeverageAvailableCashToWithdrawAmount",
     "open_balance_amount": "openBalanceAmount",
     "open_buy_orders": "openBuyOrders",
     "open_liquidity_amount": "openLiquidityAmount",
@@ -984,6 +1071,10 @@ export type CalculateCashBalanceResponse$Outbound = {
     | undefined;
   intraday_withdrawals?:
     | Array<CalculateCashBalanceResponseTransferSummary$Outbound>
+    | undefined;
+  no_leverage_available_cash_to_withdraw_amount?:
+    | NoLeverageAvailableCashToWithdrawAmount$Outbound
+    | null
     | undefined;
   open_balance_amount?: OpenBalanceAmount$Outbound | null | undefined;
   open_buy_orders?:
@@ -1051,6 +1142,9 @@ export const CalculateCashBalanceResponse$outboundSchema: z.ZodType<
   intradayWithdrawals: z.array(
     CalculateCashBalanceResponseTransferSummary$outboundSchema,
   ).optional(),
+  noLeverageAvailableCashToWithdrawAmount: z.nullable(
+    z.lazy(() => NoLeverageAvailableCashToWithdrawAmount$outboundSchema),
+  ).optional(),
   openBalanceAmount: z.nullable(z.lazy(() => OpenBalanceAmount$outboundSchema))
     .optional(),
   openBuyOrders: z.array(
@@ -1093,6 +1187,8 @@ export const CalculateCashBalanceResponse$outboundSchema: z.ZodType<
     intradayDeposits: "intraday_deposits",
     intradayReturns: "intraday_returns",
     intradayWithdrawals: "intraday_withdrawals",
+    noLeverageAvailableCashToWithdrawAmount:
+      "no_leverage_available_cash_to_withdraw_amount",
     openBalanceAmount: "open_balance_amount",
     openBuyOrders: "open_buy_orders",
     openLiquidityAmount: "open_liquidity_amount",

@@ -130,7 +130,7 @@ export type BasketOrderCreate = {
    */
   clientOrderId: string;
   /**
-   * Time the order request was received by the client. Must be in the past. Timezone will default to UTC if not provided.
+   * Time the order request was received by the client. Must be in the past. Timezone will default to UTC if not provided. This time is used for CAT reporting and should be provided with at least millisecond precision.
    */
   clientOrderReceivedTime?: Date | null | undefined;
   /**

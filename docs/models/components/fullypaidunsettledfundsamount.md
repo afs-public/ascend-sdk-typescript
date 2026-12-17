@@ -1,6 +1,6 @@
 # FullyPaidUnsettledFundsAmount
 
-The account's fully paid unsettled funds in USD. Fully paid unsettled funds are proceeds from sales of assets paid for with cash and not bought on margin. If `include_fully_paid_unsettled_funds` is `false`, this value is **subtracted** from `open_balance_amount` and `open_liquidity_amount` to calculate `available_cash_to_withdraw_amount` and `available_liquidity_amount`. This value is always non-negative.
+The account's fully paid unsettled funds in USD. This value is always non-negative. A realtime value of zero may mean the amount was not computed; it does not necessarily mean there are no unsettled sale proceeds.
 
 ## Example Usage
 

@@ -25,6 +25,9 @@ export type AccountsEnrollAccountResponse = {
   enrollAccountResponse?: components.EnrollAccountResponse | undefined;
   /**
    * INVALID_ARGUMENT: The request is not valid, additional information may be present in the BadRequest details.
+   *
+   * @remarks
+   * FAILED_PRECONDITION: The enrollment is not valid for the account's current enrollment state or registration type.
    */
   status?: components.Status | undefined;
 };

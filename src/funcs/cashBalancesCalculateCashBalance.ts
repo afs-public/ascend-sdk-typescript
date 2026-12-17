@@ -164,7 +164,7 @@ async function $do(
 
   const doResult = await client._do(req, {
     context,
-    errorCodes: ["400", "403", "4XX", "5XX"],
+    errorCodes: ["400", "403", "4XX", "503", "504", "5XX"],
     retryConfig: context.retryConfig,
     retryCodes: context.retryCodes,
   });
@@ -195,6 +195,7 @@ async function $do(
       { key: "CalculateCashBalanceResponse" },
     ),
     M.jsonErr([400, 403], errors.Status$inboundSchema),
+    M.jsonErr([503, 504], errors.Status$inboundSchema),
     M.fail("4XX"),
     M.fail("5XX"),
     M.json(

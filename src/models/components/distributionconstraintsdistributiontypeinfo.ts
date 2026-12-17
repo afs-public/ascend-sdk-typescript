@@ -14,6 +14,24 @@ import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 /**
+ * The deadline for a previous year distribution of this type, when one applies. When set, a previous year distribution of this type is only allowed on or before this deadline. Unset when this type has no previous year deadline restriction; an unset value does not imply a previous year distribution is disallowed.
+ */
+export type DistributionConstraintsDistributionTypeInfoPreviousYearDeadline = {
+  /**
+   * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
+   */
+  day?: number | undefined;
+  /**
+   * Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+   */
+  month?: number | undefined;
+  /**
+   * Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.
+   */
+  year?: number | undefined;
+};
+
+/**
  * Retirement distribution type
  */
 export enum DistributionConstraintsDistributionTypeInfoType {
@@ -58,6 +76,13 @@ export type DistributionConstraintsDistributionTypeInfo = {
    */
   federalWithholdingEnabled?: boolean | undefined;
   /**
+   * The deadline for a previous year distribution of this type, when one applies. When set, a previous year distribution of this type is only allowed on or before this deadline. Unset when this type has no previous year deadline restriction; an unset value does not imply a previous year distribution is disallowed.
+   */
+  previousYearDeadline?:
+    | DistributionConstraintsDistributionTypeInfoPreviousYearDeadline
+    | null
+    | undefined;
+  /**
    * Whether state withholding is enabled
    */
   stateWithholdingEnabled?: boolean | undefined;
@@ -66,6 +91,79 @@ export type DistributionConstraintsDistributionTypeInfo = {
    */
   type?: DistributionConstraintsDistributionTypeInfoTypeOpen | undefined;
 };
+
+/** @internal */
+export const DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$inboundSchema:
+  z.ZodType<
+    DistributionConstraintsDistributionTypeInfoPreviousYearDeadline,
+    z.ZodTypeDef,
+    unknown
+  > = z.object({
+    day: z.number().int().optional(),
+    month: z.number().int().optional(),
+    year: z.number().int().optional(),
+  });
+
+/** @internal */
+export type DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$Outbound =
+  {
+    day?: number | undefined;
+    month?: number | undefined;
+    year?: number | undefined;
+  };
+
+/** @internal */
+export const DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$outboundSchema:
+  z.ZodType<
+    DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$Outbound,
+    z.ZodTypeDef,
+    DistributionConstraintsDistributionTypeInfoPreviousYearDeadline
+  > = z.object({
+    day: z.number().int().optional(),
+    month: z.number().int().optional(),
+    year: z.number().int().optional(),
+  });
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$ {
+  /** @deprecated use `DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$inboundSchema` instead. */
+  export const inboundSchema =
+    DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$inboundSchema;
+  /** @deprecated use `DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$outboundSchema` instead. */
+  export const outboundSchema =
+    DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$outboundSchema;
+  /** @deprecated use `DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$Outbound` instead. */
+  export type Outbound =
+    DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$Outbound;
+}
+
+export function distributionConstraintsDistributionTypeInfoPreviousYearDeadlineToJSON(
+  distributionConstraintsDistributionTypeInfoPreviousYearDeadline:
+    DistributionConstraintsDistributionTypeInfoPreviousYearDeadline,
+): string {
+  return JSON.stringify(
+    DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$outboundSchema
+      .parse(distributionConstraintsDistributionTypeInfoPreviousYearDeadline),
+  );
+}
+
+export function distributionConstraintsDistributionTypeInfoPreviousYearDeadlineFromJSON(
+  jsonString: string,
+): SafeParseResult<
+  DistributionConstraintsDistributionTypeInfoPreviousYearDeadline,
+  SDKValidationError
+> {
+  return safeParse(
+    jsonString,
+    (x) =>
+      DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$inboundSchema
+        .parse(JSON.parse(x)),
+    `Failed to parse 'DistributionConstraintsDistributionTypeInfoPreviousYearDeadline' from JSON`,
+  );
+}
 
 /** @internal */
 export const DistributionConstraintsDistributionTypeInfoType$inboundSchema:
@@ -111,12 +209,18 @@ export const DistributionConstraintsDistributionTypeInfo$inboundSchema:
     unknown
   > = z.object({
     federal_withholding_enabled: z.boolean().optional(),
+    previous_year_deadline: z.nullable(
+      z.lazy(() =>
+        DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$inboundSchema
+      ),
+    ).optional(),
     state_withholding_enabled: z.boolean().optional(),
     type: DistributionConstraintsDistributionTypeInfoType$inboundSchema
       .optional(),
   }).transform((v) => {
     return remap$(v, {
       "federal_withholding_enabled": "federalWithholdingEnabled",
+      "previous_year_deadline": "previousYearDeadline",
       "state_withholding_enabled": "stateWithholdingEnabled",
     });
   });
@@ -124,6 +228,10 @@ export const DistributionConstraintsDistributionTypeInfo$inboundSchema:
 /** @internal */
 export type DistributionConstraintsDistributionTypeInfo$Outbound = {
   federal_withholding_enabled?: boolean | undefined;
+  previous_year_deadline?:
+    | DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$Outbound
+    | null
+    | undefined;
   state_withholding_enabled?: boolean | undefined;
   type?: string | undefined;
 };
@@ -136,12 +244,18 @@ export const DistributionConstraintsDistributionTypeInfo$outboundSchema:
     DistributionConstraintsDistributionTypeInfo
   > = z.object({
     federalWithholdingEnabled: z.boolean().optional(),
+    previousYearDeadline: z.nullable(
+      z.lazy(() =>
+        DistributionConstraintsDistributionTypeInfoPreviousYearDeadline$outboundSchema
+      ),
+    ).optional(),
     stateWithholdingEnabled: z.boolean().optional(),
     type: DistributionConstraintsDistributionTypeInfoType$outboundSchema
       .optional(),
   }).transform((v) => {
     return remap$(v, {
       federalWithholdingEnabled: "federal_withholding_enabled",
+      previousYearDeadline: "previous_year_deadline",
       stateWithholdingEnabled: "state_withholding_enabled",
     });
   });

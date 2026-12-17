@@ -25,6 +25,12 @@ import {
   Enrollment$outboundSchema,
 } from "./enrollment.js";
 import {
+  FinancialSource,
+  FinancialSource$inboundSchema,
+  FinancialSource$Outbound,
+  FinancialSource$outboundSchema,
+} from "./financialsource.js";
+import {
   Identifier,
   Identifier$inboundSchema,
   Identifier$Outbound,
@@ -401,7 +407,7 @@ export type CustomerProfile = {
 };
 
 /**
- * The account's goals and customer's financial profile; Used to assess customer fitness and is required by FINRA
+ * The account's goals and customer's financial profile, used to assess customer fitness and is required by FINRA. Only populated when this information was provided to Apex; if you are the BD, you hold this data yourself and it will not appear here.
  */
 export type InvestmentProfile = {
   /**
@@ -465,6 +471,7 @@ export enum RegistrationType {
   CustodialRegistration = "CUSTODIAL_REGISTRATION",
   FuturesRegistration = "FUTURES_REGISTRATION",
   CustodialRothIraRegistration = "CUSTODIAL_ROTH_IRA_REGISTRATION",
+  HoldingsGroupRegistration = "HOLDINGS_GROUP_REGISTRATION",
 }
 /**
  * The registration of the account (e.g. Individual, Joint, IRA, etc.)
@@ -487,6 +494,68 @@ export enum ReserveClass {
  * The Reserve Class associated with the account
  */
 export type ReserveClassOpen = OpenEnum<typeof ReserveClass>;
+
+/**
+ * First destruction date of the open returned-mail episode. Moves earlier only; absent when returned_mail_boolean is false. The escheatment and Lost Security Search trigger date.
+ */
+export type ReturnedMailFirstDate = {
+  /**
+   * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
+   */
+  day?: number | undefined;
+  /**
+   * Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+   */
+  month?: number | undefined;
+  /**
+   * Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.
+   */
+  year?: number | undefined;
+};
+
+/**
+ * Most recent destruction date of the open returned-mail episode; absent when returned_mail_boolean is false.
+ */
+export type ReturnedMailLastDate = {
+  /**
+   * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
+   */
+  day?: number | undefined;
+  /**
+   * Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+   */
+  month?: number | undefined;
+  /**
+   * Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.
+   */
+  year?: number | undefined;
+};
+
+/**
+ * Returned-mail state of the account. Never carried on the account changed webhook.
+ */
+export type ReturnedMail = {
+  /**
+   * Whether the account currently has returned mail: at least one undeliverable mail piece counted since the last reset.
+   */
+  returnedMailBoolean?: boolean | undefined;
+  /**
+   * First destruction date of the open returned-mail episode. Moves earlier only; absent when returned_mail_boolean is false. The escheatment and Lost Security Search trigger date.
+   */
+  returnedMailFirstDate?: ReturnedMailFirstDate | null | undefined;
+  /**
+   * Most recent destruction date of the open returned-mail episode; absent when returned_mail_boolean is false.
+   */
+  returnedMailLastDate?: ReturnedMailLastDate | null | undefined;
+  /**
+   * Whether an active RETURNED_MAIL_BY_CUSTODIAN restriction exists. Applied at three counted bounces within a trailing 12 months; lifted only by a returned-mail reset.
+   */
+  returnedMailRestrictedBoolean?: boolean | undefined;
+  /**
+   * Counted bounces in the open returned-mail episode. Increments per counted bounce and never decreases without a reset; 0 when returned_mail_boolean is false.
+   */
+  returnedMailStrikeCount?: number | undefined;
+};
 
 /**
  * Indicates if the account is `OPEN`, `PENDING`, or `CLOSED`
@@ -559,10 +628,18 @@ export type Account = {
   accountGroupId?: string | undefined;
   /**
    * A globally unique identifier referencing a single account; This is the main identifier for an account used for machine-to-machine interactions
+   *
+   * @remarks
+   *
+   *  Format: a 26-character ULID (uppercase Crockford base32).
    */
   accountId?: string | undefined;
   /**
-   * A "unique" identifier referencing this single account This should be the human readable identifier for the account used for display
+   * The human-readable identifier for the account, unique across Apex. Use it for display and support interactions; account_id is the stable key to use in API calls.
+   *
+   * @remarks
+   *
+   *  Format: uppercase letters A-Z and digits 0-9; 7 characters for accounts opened on Ascend, 8 characters for accounts migrated from Apex Classic (which retain their Classic account number). Validate with ^[A-Z0-9]{7,8}$.
    */
   accountNumber?: string | undefined;
   /**
@@ -636,7 +713,7 @@ export type Account = {
    */
   interestedParties?: Array<InterestedParty> | undefined;
   /**
-   * The account's goals and customer's financial profile; Used to assess customer fitness and is required by FINRA
+   * The account's goals and customer's financial profile, used to assess customer fitness and is required by FINRA. Only populated when this information was provided to Apex; if you are the BD, you hold this data yourself and it will not appear here.
    */
   investmentProfile?: InvestmentProfile | null | undefined;
   /**
@@ -685,6 +762,14 @@ export type Account = {
    * The Reserve Class associated with the account
    */
   reserveClass?: ReserveClassOpen | undefined;
+  /**
+   * Returned-mail state of the account. Never carried on the account changed webhook.
+   */
+  returnedMail?: ReturnedMail | null | undefined;
+  /**
+   * Describes the origins of funds deposited into this account for KYC purposes; Each entry names one source category with an optional elaboration; Foreign and enhanced-due-diligence enrollments also capture this as free text on their enrollment metadata
+   */
+  sourcesOfFunds?: Array<FinancialSource> | undefined;
   /**
    * Indicates if the account is `OPEN`, `PENDING`, or `CLOSED`
    */
@@ -1519,6 +1604,212 @@ export namespace ReserveClass$ {
 }
 
 /** @internal */
+export const ReturnedMailFirstDate$inboundSchema: z.ZodType<
+  ReturnedMailFirstDate,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/** @internal */
+export type ReturnedMailFirstDate$Outbound = {
+  day?: number | undefined;
+  month?: number | undefined;
+  year?: number | undefined;
+};
+
+/** @internal */
+export const ReturnedMailFirstDate$outboundSchema: z.ZodType<
+  ReturnedMailFirstDate$Outbound,
+  z.ZodTypeDef,
+  ReturnedMailFirstDate
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace ReturnedMailFirstDate$ {
+  /** @deprecated use `ReturnedMailFirstDate$inboundSchema` instead. */
+  export const inboundSchema = ReturnedMailFirstDate$inboundSchema;
+  /** @deprecated use `ReturnedMailFirstDate$outboundSchema` instead. */
+  export const outboundSchema = ReturnedMailFirstDate$outboundSchema;
+  /** @deprecated use `ReturnedMailFirstDate$Outbound` instead. */
+  export type Outbound = ReturnedMailFirstDate$Outbound;
+}
+
+export function returnedMailFirstDateToJSON(
+  returnedMailFirstDate: ReturnedMailFirstDate,
+): string {
+  return JSON.stringify(
+    ReturnedMailFirstDate$outboundSchema.parse(returnedMailFirstDate),
+  );
+}
+
+export function returnedMailFirstDateFromJSON(
+  jsonString: string,
+): SafeParseResult<ReturnedMailFirstDate, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => ReturnedMailFirstDate$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'ReturnedMailFirstDate' from JSON`,
+  );
+}
+
+/** @internal */
+export const ReturnedMailLastDate$inboundSchema: z.ZodType<
+  ReturnedMailLastDate,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/** @internal */
+export type ReturnedMailLastDate$Outbound = {
+  day?: number | undefined;
+  month?: number | undefined;
+  year?: number | undefined;
+};
+
+/** @internal */
+export const ReturnedMailLastDate$outboundSchema: z.ZodType<
+  ReturnedMailLastDate$Outbound,
+  z.ZodTypeDef,
+  ReturnedMailLastDate
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace ReturnedMailLastDate$ {
+  /** @deprecated use `ReturnedMailLastDate$inboundSchema` instead. */
+  export const inboundSchema = ReturnedMailLastDate$inboundSchema;
+  /** @deprecated use `ReturnedMailLastDate$outboundSchema` instead. */
+  export const outboundSchema = ReturnedMailLastDate$outboundSchema;
+  /** @deprecated use `ReturnedMailLastDate$Outbound` instead. */
+  export type Outbound = ReturnedMailLastDate$Outbound;
+}
+
+export function returnedMailLastDateToJSON(
+  returnedMailLastDate: ReturnedMailLastDate,
+): string {
+  return JSON.stringify(
+    ReturnedMailLastDate$outboundSchema.parse(returnedMailLastDate),
+  );
+}
+
+export function returnedMailLastDateFromJSON(
+  jsonString: string,
+): SafeParseResult<ReturnedMailLastDate, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => ReturnedMailLastDate$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'ReturnedMailLastDate' from JSON`,
+  );
+}
+
+/** @internal */
+export const ReturnedMail$inboundSchema: z.ZodType<
+  ReturnedMail,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  returned_mail_boolean: z.boolean().optional(),
+  returned_mail_first_date: z.nullable(
+    z.lazy(() => ReturnedMailFirstDate$inboundSchema),
+  ).optional(),
+  returned_mail_last_date: z.nullable(
+    z.lazy(() => ReturnedMailLastDate$inboundSchema),
+  ).optional(),
+  returned_mail_restricted_boolean: z.boolean().optional(),
+  returned_mail_strike_count: z.number().int().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "returned_mail_boolean": "returnedMailBoolean",
+    "returned_mail_first_date": "returnedMailFirstDate",
+    "returned_mail_last_date": "returnedMailLastDate",
+    "returned_mail_restricted_boolean": "returnedMailRestrictedBoolean",
+    "returned_mail_strike_count": "returnedMailStrikeCount",
+  });
+});
+
+/** @internal */
+export type ReturnedMail$Outbound = {
+  returned_mail_boolean?: boolean | undefined;
+  returned_mail_first_date?: ReturnedMailFirstDate$Outbound | null | undefined;
+  returned_mail_last_date?: ReturnedMailLastDate$Outbound | null | undefined;
+  returned_mail_restricted_boolean?: boolean | undefined;
+  returned_mail_strike_count?: number | undefined;
+};
+
+/** @internal */
+export const ReturnedMail$outboundSchema: z.ZodType<
+  ReturnedMail$Outbound,
+  z.ZodTypeDef,
+  ReturnedMail
+> = z.object({
+  returnedMailBoolean: z.boolean().optional(),
+  returnedMailFirstDate: z.nullable(
+    z.lazy(() => ReturnedMailFirstDate$outboundSchema),
+  ).optional(),
+  returnedMailLastDate: z.nullable(
+    z.lazy(() => ReturnedMailLastDate$outboundSchema),
+  ).optional(),
+  returnedMailRestrictedBoolean: z.boolean().optional(),
+  returnedMailStrikeCount: z.number().int().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    returnedMailBoolean: "returned_mail_boolean",
+    returnedMailFirstDate: "returned_mail_first_date",
+    returnedMailLastDate: "returned_mail_last_date",
+    returnedMailRestrictedBoolean: "returned_mail_restricted_boolean",
+    returnedMailStrikeCount: "returned_mail_strike_count",
+  });
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace ReturnedMail$ {
+  /** @deprecated use `ReturnedMail$inboundSchema` instead. */
+  export const inboundSchema = ReturnedMail$inboundSchema;
+  /** @deprecated use `ReturnedMail$outboundSchema` instead. */
+  export const outboundSchema = ReturnedMail$outboundSchema;
+  /** @deprecated use `ReturnedMail$Outbound` instead. */
+  export type Outbound = ReturnedMail$Outbound;
+}
+
+export function returnedMailToJSON(returnedMail: ReturnedMail): string {
+  return JSON.stringify(ReturnedMail$outboundSchema.parse(returnedMail));
+}
+
+export function returnedMailFromJSON(
+  jsonString: string,
+): SafeParseResult<ReturnedMail, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => ReturnedMail$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'ReturnedMail' from JSON`,
+  );
+}
+
+/** @internal */
 export const AccountState$inboundSchema: z.ZodType<
   AccountStateOpen,
   z.ZodTypeDef,
@@ -1699,6 +1990,9 @@ export const Account$inboundSchema: z.ZodType<Account, z.ZodTypeDef, unknown> =
     primary_registered_rep_id: z.string().optional(),
     registration_type: RegistrationType$inboundSchema.optional(),
     reserve_class: ReserveClass$inboundSchema.optional(),
+    returned_mail: z.nullable(z.lazy(() => ReturnedMail$inboundSchema))
+      .optional(),
+    sources_of_funds: z.array(FinancialSource$inboundSchema).optional(),
     state: AccountState$inboundSchema.optional(),
     tax_profile: z.nullable(z.lazy(() => AccountTaxProfile$inboundSchema))
       .optional(),
@@ -1731,6 +2025,8 @@ export const Account$inboundSchema: z.ZodType<Account, z.ZodTypeDef, unknown> =
       "primary_registered_rep_id": "primaryRegisteredRepId",
       "registration_type": "registrationType",
       "reserve_class": "reserveClass",
+      "returned_mail": "returnedMail",
+      "sources_of_funds": "sourcesOfFunds",
       "tax_profile": "taxProfile",
       "trusted_contacts": "trustedContacts",
       "wrap_fee_billed": "wrapFeeBilled",
@@ -1772,6 +2068,8 @@ export type Account$Outbound = {
   primary_registered_rep_id?: string | undefined;
   registration_type?: string | undefined;
   reserve_class?: string | undefined;
+  returned_mail?: ReturnedMail$Outbound | null | undefined;
+  sources_of_funds?: Array<FinancialSource$Outbound> | undefined;
   state?: string | undefined;
   tax_profile?: AccountTaxProfile$Outbound | null | undefined;
   title?: string | undefined;
@@ -1821,6 +2119,9 @@ export const Account$outboundSchema: z.ZodType<
   primaryRegisteredRepId: z.string().optional(),
   registrationType: RegistrationType$outboundSchema.optional(),
   reserveClass: ReserveClass$outboundSchema.optional(),
+  returnedMail: z.nullable(z.lazy(() => ReturnedMail$outboundSchema))
+    .optional(),
+  sourcesOfFunds: z.array(FinancialSource$outboundSchema).optional(),
   state: AccountState$outboundSchema.optional(),
   taxProfile: z.nullable(z.lazy(() => AccountTaxProfile$outboundSchema))
     .optional(),
@@ -1853,6 +2154,8 @@ export const Account$outboundSchema: z.ZodType<
     primaryRegisteredRepId: "primary_registered_rep_id",
     registrationType: "registration_type",
     reserveClass: "reserve_class",
+    returnedMail: "returned_mail",
+    sourcesOfFunds: "sources_of_funds",
     taxProfile: "tax_profile",
     trustedContacts: "trusted_contacts",
     wrapFeeBilled: "wrap_fee_billed",

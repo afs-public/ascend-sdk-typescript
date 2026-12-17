@@ -1,6 +1,6 @@
 # AlternativeInvestmentMailingAddress
 
-The issuer’s mailing address.
+The issuer’s mailing address. Only address_lines, locality (city), administrative_area (state), and postal_code are populated; other PostalAddress fields are not set.
 
 ## Example Usage
 

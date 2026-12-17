@@ -1,6 +1,6 @@
 # OrderCostPreviewResponseQuantity
 
-The quantity of the designated asset that would be ordered. For Fixed Income: Expressed in the par (face-value) amount and may not exceed two decimal places for USD-based currencies.
+The quantity of the designated asset that would be ordered. For Fixed Income: Expressed in the original par (face-value) amount, before principal-factor adjustment, and may not exceed two decimal places for USD-based currencies.
 
 ## Example Usage
 

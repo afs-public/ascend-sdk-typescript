@@ -11,7 +11,7 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 export type SnapshotsListSnapshotsRequest = {
   /**
-   * A CEL string to filter snapshot results; See the [CEL Search](https://developer.apexclearing.com/apex-fintech-solutions/docs/cel-search) page in Guides for more information;
+   * A CEL string to filter snapshot results; See the [CEL Search](https://developer.apexclearing.com/apex-fintech-solutions/docs/cel-search) page in Guides for more information; Dates outside the caller's lookback window (30 days before today through today, UTC) fail with INVALID_ARGUMENT; credentials with access to all correspondents must also include a process_date condition that names at most 31 distinct dates, or the request fails with INVALID_ARGUMENT;
    */
   filter?: string | undefined;
   /**
@@ -31,7 +31,7 @@ export type SnapshotsListSnapshotsResponse = {
    */
   listSnapshotsResponse?: components.ListSnapshotsResponse | undefined;
   /**
-   * INVALID_ARGUMENT: The request is invalid.
+   * INVALID_ARGUMENT: The request is invalid, or, for credentials with access to all correspondents, the filter does not limit process_date to at most 31 distinct dates.
    */
   status?: components.Status | undefined;
 };

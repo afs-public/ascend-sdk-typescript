@@ -9,6 +9,7 @@
 * [getOptionOrder](#getoptionorder) - Get Option Order
 * [cancelOptionOrder](#canceloptionorder) - Cancel Option Order
 * [setOptionExtraReportingData](#setoptionextrareportingdata) - Set Option Extra Reporting Data
+* [reportRejectedOptionOrder](#reportrejectedoptionorder) - Report Rejected Option Order
 
 ## createOptionOrder
 
@@ -413,5 +414,165 @@ run();
 | Error Type         | Status Code        | Content Type       |
 | ------------------ | ------------------ | ------------------ |
 | errors.Status      | 400, 401, 403, 404 | application/json   |
+| errors.Status      | 500, 503           | application/json   |
+| errors.SDKError    | 4XX, 5XX           | \*/\*              |
+
+## reportRejectedOptionOrder
+
+Reports an option order that was rejected before an Apex order ID was assigned, so Apex can file a CAT report on the correspondent's behalf.
+
+ Use this when no Apex order ID exists — either because the option order never reached Apex (e.g., connectivity failure) or because Apex rejected it synchronously at the API layer. If the option order exists in Apex's system (any status), use SetOptionExtraReportingData instead. For non-option orders, use OrderService.ReportRejectedOrder instead.
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="OptionOrderService_ReportRejectedOptionOrder" method="post" path="/trading/v1/accounts/{account_id}/optionOrders:reportRejected" -->
+```typescript
+import { Apexascend } from "@apexfintechsolutions/ascend-sdk";
+import {
+  OptionOrderCreateBrokerCapacity,
+  OptionOrderCreateOrderType,
+  OptionOrderCreateTimeInForce,
+  OptionOrderLegCreateAssetType,
+  OptionOrderLegCreateIdentifierType,
+  OptionOrderLegCreateSide,
+  PriceDirection,
+  ReportRejectedOptionOrderRequestCreateRejectInitiator,
+  SideModifier,
+} from "@apexfintechsolutions/ascend-sdk/models/components";
+
+const apexascend = new Apexascend({
+  security: {
+    apiKey: "ABCDEFGHIJ0123456789abcdefghij0123456789",
+    serviceAccountCreds: {
+      privateKey: "-----BEGIN PRIVATE KEY--{OMITTED FOR BREVITY}",
+      name: "FinFirm",
+      organization: "correspondents/00000000-0000-0000-0000-000000000000",
+      type: "serviceAccount",
+    },
+  },
+});
+
+async function run() {
+  const result = await apexascend.optionOrders.reportRejectedOptionOrder({
+    cancelConfirmedTime: new Date("2026-08-11T14:30:00.900Z"),
+    optionOrder: {
+      brokerCapacity: OptionOrderCreateBrokerCapacity.Agency,
+      clientOrderId: "a6d5258b-6b23-478a-8145-98e79d60427a",
+      currencyCode: "USD",
+      legs: [
+        {
+          assetType: OptionOrderLegCreateAssetType.Option,
+          identifier: "SBUX250221C00084000",
+          identifierType: OptionOrderLegCreateIdentifierType.Osi,
+          ratioQuantity: 1,
+          side: OptionOrderLegCreateSide.Sell,
+          sideModifier: SideModifier.Open,
+        },
+      ],
+      orderDate: {},
+      orderType: OptionOrderCreateOrderType.Limit,
+      priceDirection: PriceDirection.Credit,
+      quantity: {},
+      timeInForce: OptionOrderCreateTimeInForce.Day,
+    },
+    parent: "accounts/01HBRQ5BW6ZAY4BNWP4GWRD80X",
+    rejectInitiator: ReportRejectedOptionOrderRequestCreateRejectInitiator.Firm,
+  }, "01HBRQ5BW6ZAY4BNWP4GWRD80X");
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { ApexascendCore } from "@apexfintechsolutions/ascend-sdk/core.js";
+import { optionOrdersReportRejectedOptionOrder } from "@apexfintechsolutions/ascend-sdk/funcs/optionOrdersReportRejectedOptionOrder.js";
+import {
+  OptionOrderCreateBrokerCapacity,
+  OptionOrderCreateOrderType,
+  OptionOrderCreateTimeInForce,
+  OptionOrderLegCreateAssetType,
+  OptionOrderLegCreateIdentifierType,
+  OptionOrderLegCreateSide,
+  PriceDirection,
+  ReportRejectedOptionOrderRequestCreateRejectInitiator,
+  SideModifier,
+} from "@apexfintechsolutions/ascend-sdk/models/components";
+
+// Use `ApexascendCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const apexascend = new ApexascendCore({
+  security: {
+    apiKey: "ABCDEFGHIJ0123456789abcdefghij0123456789",
+    serviceAccountCreds: {
+      privateKey: "-----BEGIN PRIVATE KEY--{OMITTED FOR BREVITY}",
+      name: "FinFirm",
+      organization: "correspondents/00000000-0000-0000-0000-000000000000",
+      type: "serviceAccount",
+    },
+  },
+});
+
+async function run() {
+  const res = await optionOrdersReportRejectedOptionOrder(apexascend, {
+    cancelConfirmedTime: new Date("2026-08-11T14:30:00.900Z"),
+    optionOrder: {
+      brokerCapacity: OptionOrderCreateBrokerCapacity.Agency,
+      clientOrderId: "a6d5258b-6b23-478a-8145-98e79d60427a",
+      currencyCode: "USD",
+      legs: [
+        {
+          assetType: OptionOrderLegCreateAssetType.Option,
+          identifier: "SBUX250221C00084000",
+          identifierType: OptionOrderLegCreateIdentifierType.Osi,
+          ratioQuantity: 1,
+          side: OptionOrderLegCreateSide.Sell,
+          sideModifier: SideModifier.Open,
+        },
+      ],
+      orderDate: {},
+      orderType: OptionOrderCreateOrderType.Limit,
+      priceDirection: PriceDirection.Credit,
+      quantity: {},
+      timeInForce: OptionOrderCreateTimeInForce.Day,
+    },
+    parent: "accounts/01HBRQ5BW6ZAY4BNWP4GWRD80X",
+    rejectInitiator: ReportRejectedOptionOrderRequestCreateRejectInitiator.Firm,
+  }, "01HBRQ5BW6ZAY4BNWP4GWRD80X");
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("optionOrdersReportRejectedOptionOrder failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                      | Type                                                                                                                                                                           | Required                                                                                                                                                                       | Description                                                                                                                                                                    | Example                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `accountId`                                                                                                                                                                    | *string*                                                                                                                                                                       | :heavy_check_mark:                                                                                                                                                             | The account id.                                                                                                                                                                | [object Object]                                                                                                                                                                |
+| `reportRejectedOptionOrderRequestCreate`                                                                                                                                       | [components.ReportRejectedOptionOrderRequestCreate](../../models/components/reportrejectedoptionorderrequestcreate.md)                                                         | :heavy_check_mark:                                                                                                                                                             | N/A                                                                                                                                                                            |                                                                                                                                                                                |
+| `options`                                                                                                                                                                      | RequestOptions                                                                                                                                                                 | :heavy_minus_sign:                                                                                                                                                             | Used to set various options for making HTTP requests.                                                                                                                          |                                                                                                                                                                                |
+| `options.fetchOptions`                                                                                                                                                         | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                        | :heavy_minus_sign:                                                                                                                                                             | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed. |                                                                                                                                                                                |
+| `options.retries`                                                                                                                                                              | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                  | :heavy_minus_sign:                                                                                                                                                             | Enables retrying HTTP requests under certain failure conditions.                                                                                                               |                                                                                                                                                                                |
+
+### Response
+
+**Promise\<[operations.OptionOrderServiceReportRejectedOptionOrderResponse](../../models/operations/optionorderservicereportrejectedoptionorderresponse.md)\>**
+
+### Errors
+
+| Error Type         | Status Code        | Content Type       |
+| ------------------ | ------------------ | ------------------ |
+| errors.Status      | 400, 401, 403, 409 | application/json   |
 | errors.Status      | 500, 503           | application/json   |
 | errors.SDKError    | 4XX, 5XX           | \*/\*              |

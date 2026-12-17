@@ -13,6 +13,11 @@ import {
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
+  EmploymentUpdateBusinessIndustrialClassification$inboundSchema,
+  EmploymentUpdateBusinessIndustrialClassification$outboundSchema,
+  EmploymentUpdateBusinessIndustrialClassificationOpen,
+} from "./employmentupdatebusinessindustrialclassification.js";
+import {
   PostalAddressUpdate,
   PostalAddressUpdate$inboundSchema,
   PostalAddressUpdate$Outbound,
@@ -41,6 +46,12 @@ export type EmploymentUpdateEmploymentStatusOpen = OpenEnum<
  * Object containing information pertaining to a investor's current employer including the name, address, and duration of employment.
  */
 export type EmploymentUpdate = {
+  /**
+   * The Standard Industrial Classification (SIC) division of the industry the person works or worked in; May accompany any `employment_status`; Distinct from `LegalEntity.business_industrial_classification`, which classifies a legal entity on the same account
+   */
+  businessIndustrialClassification?:
+    | EmploymentUpdateBusinessIndustrialClassificationOpen
+    | undefined;
   /**
    * The business name of an investor's employer.
    */
@@ -121,6 +132,8 @@ export const EmploymentUpdate$inboundSchema: z.ZodType<
   z.ZodTypeDef,
   unknown
 > = z.object({
+  business_industrial_classification:
+    EmploymentUpdateBusinessIndustrialClassification$inboundSchema.optional(),
   employer: z.string().optional(),
   employer_address: PostalAddressUpdate$inboundSchema.optional(),
   employment_status: EmploymentUpdateEmploymentStatus$inboundSchema.optional(),
@@ -128,6 +141,7 @@ export const EmploymentUpdate$inboundSchema: z.ZodType<
   start_year: z.number().int().optional(),
 }).transform((v) => {
   return remap$(v, {
+    "business_industrial_classification": "businessIndustrialClassification",
     "employer_address": "employerAddress",
     "employment_status": "employmentStatus",
     "start_year": "startYear",
@@ -136,6 +150,7 @@ export const EmploymentUpdate$inboundSchema: z.ZodType<
 
 /** @internal */
 export type EmploymentUpdate$Outbound = {
+  business_industrial_classification?: string | undefined;
   employer?: string | undefined;
   employer_address?: PostalAddressUpdate$Outbound | undefined;
   employment_status?: string | undefined;
@@ -149,6 +164,8 @@ export const EmploymentUpdate$outboundSchema: z.ZodType<
   z.ZodTypeDef,
   EmploymentUpdate
 > = z.object({
+  businessIndustrialClassification:
+    EmploymentUpdateBusinessIndustrialClassification$outboundSchema.optional(),
   employer: z.string().optional(),
   employerAddress: PostalAddressUpdate$outboundSchema.optional(),
   employmentStatus: EmploymentUpdateEmploymentStatus$outboundSchema.optional(),
@@ -156,6 +173,7 @@ export const EmploymentUpdate$outboundSchema: z.ZodType<
   startYear: z.number().int().optional(),
 }).transform((v) => {
   return remap$(v, {
+    businessIndustrialClassification: "business_industrial_classification",
     employerAddress: "employer_address",
     employmentStatus: "employment_status",
     startYear: "start_year",

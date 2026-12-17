@@ -1,6 +1,6 @@
 # RecordState
 
-Indicates the current state of the asset record.  The record state identifies which record types the asset allows.
+Indicates the current state of the asset record. The record state identifies which record types the asset allows.
 
 ## Example Usage
 
