@@ -5,6 +5,7 @@ We currently support the following versions of the library with security updates
 
 | Version | Supported |
 |---------|-----------|
+| 1.9.0   | ✅         |
 | 1.8.14   | ✅         |
 | 1.8.13   | ✅         |
 | 1.8.12   | ✅         |

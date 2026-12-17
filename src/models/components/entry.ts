@@ -833,6 +833,10 @@ export enum Subtype {
   RedemptionOfWarrants = "REDEMPTION_OF_WARRANTS",
   InterimPayment = "INTERIM_PAYMENT",
   FinalPayment = "FINAL_PAYMENT",
+  FullPrerefunding = "FULL_PREREFUNDING",
+  PartialPrerefunding = "PARTIAL_PREREFUNDING",
+  PartialDefeasance = "PARTIAL_DEFEASANCE",
+  SelfTender = "SELF_TENDER",
 }
 /**
  * Corresponds to the subtype of corporaction type
@@ -1176,6 +1180,7 @@ export enum EntryDepositType {
   Ict = "ICT",
   Journal = "JOURNAL",
   ExternalAch = "EXTERNAL_ACH",
+  HoldingsGroup = "HOLDINGS_GROUP",
 }
 /**
  * The mechanism by which funds were deposited
@@ -1499,6 +1504,7 @@ export enum EntryFeeType {
   Confirm = "CONFIRM",
   Clearing = "CLEARING",
   PromotionalCreditClawback = "PROMOTIONAL_CREDIT_CLAWBACK",
+  Settlement = "SETTLEMENT",
 }
 /**
  * Enum providing additional information about the type of fee being charged
@@ -2108,6 +2114,10 @@ export enum EntrySubtype {
   RedemptionOfWarrants = "REDEMPTION_OF_WARRANTS",
   InterimPayment = "INTERIM_PAYMENT",
   FinalPayment = "FINAL_PAYMENT",
+  FullPrerefunding = "FULL_PREREFUNDING",
+  PartialPrerefunding = "PARTIAL_PREREFUNDING",
+  PartialDefeasance = "PARTIAL_DEFEASANCE",
+  SelfTender = "SELF_TENDER",
 }
 /**
  * Corresponds to the subtype of corporaction type
@@ -2158,6 +2168,11 @@ export type Liquidation = {
    */
   subtype?: EntrySubtypeOpen | undefined;
 };
+
+/**
+ * Used to record daily mark-to-market adjustments for short positions
+ */
+export type MarkToMarket = {};
 
 /**
  * The rate (raw value, not a percentage, example: 50% will be .5 in this field) at which cash will be disbursed to the shareholder
@@ -2671,6 +2686,125 @@ export type EntryPrice = {
 };
 
 /**
+ * The rate (raw value, not a percentage, example: 50% will be .5 in this field) at which cash will be disbursed per unit
+ */
+export type EntryPrincipalPaydownCashRate = {
+  /**
+   * The decimal value, as a string; Refer to [Google’s Decimal type protocol buffer](https://github.com/googleapis/googleapis/blob/40203ca1880849480bbff7b8715491060bbccdf1/google/type/decimal.proto#L33) for details
+   */
+  value?: string | undefined;
+};
+
+/**
+ * Common fields for corporate actions
+ */
+export type EntryPrincipalPaydownCorporateActionGeneralInformation = {
+  /**
+   * A unique alphanumeric value that is assigned to uniquely identify each corporate action event
+   */
+  corporateActionId?: string | undefined;
+  /**
+   * Asset Id of the new security after the corporate action event is processed
+   */
+  disbursedAssetId?: string | undefined;
+  /**
+   * When populated, the name of the issuer of a security and additional descriptive information about the new security after the corporate action event is processed
+   */
+  disbursedCusip?: string | undefined;
+  /**
+   * When populated, the name of the issuer of a security and additional descriptive information about the new security after the corporate action event is processed
+   */
+  disbursedSymbolDescription?: string | undefined;
+  /**
+   * Asset Id of the existing security before the corporate action event is processed
+   */
+  targetAssetId?: string | undefined;
+  /**
+   * External Identifier of the existing security before the corporate action event is processed
+   */
+  targetCusip?: string | undefined;
+  /**
+   * Name of the issuer of a security and additional descriptive information about the existing security before the corporate action event is processed
+   */
+  targetSymbolDescription?: string | undefined;
+};
+
+/**
+ * The anticipated payment date at the depository
+ */
+export type EntryPrincipalPaydownPaymentDate = {
+  /**
+   * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
+   */
+  day?: number | undefined;
+  /**
+   * Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+   */
+  month?: number | undefined;
+  /**
+   * Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.
+   */
+  year?: number | undefined;
+};
+
+/**
+ * The date on which positions are recorded in order to calculate entitlement
+ */
+export type EntryPrincipalPaydownRecordDate = {
+  /**
+   * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
+   */
+  day?: number | undefined;
+  /**
+   * Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+   */
+  month?: number | undefined;
+  /**
+   * Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.
+   */
+  year?: number | undefined;
+};
+
+/**
+ * Corresponds to the position's settled quantity
+ */
+export type EntryPrincipalPaydownSettled = {
+  /**
+   * The decimal value, as a string; Refer to [Google’s Decimal type protocol buffer](https://github.com/googleapis/googleapis/blob/40203ca1880849480bbff7b8715491060bbccdf1/google/type/decimal.proto#L33) for details
+   */
+  value?: string | undefined;
+};
+
+/**
+ * Used to record principal payments on fixed income pool factor securities
+ */
+export type PrincipalPaydown = {
+  /**
+   * The rate (raw value, not a percentage, example: 50% will be .5 in this field) at which cash will be disbursed per unit
+   */
+  cashRate?: EntryPrincipalPaydownCashRate | null | undefined;
+  /**
+   * Common fields for corporate actions
+   */
+  corporateActionGeneralInformation?:
+    | EntryPrincipalPaydownCorporateActionGeneralInformation
+    | null
+    | undefined;
+  /**
+   * The anticipated payment date at the depository
+   */
+  paymentDate?: EntryPrincipalPaydownPaymentDate | null | undefined;
+  /**
+   * The date on which positions are recorded in order to calculate entitlement
+   */
+  recordDate?: EntryPrincipalPaydownRecordDate | null | undefined;
+  /**
+   * Corresponds to the position's settled quantity
+   */
+  settled?: EntryPrincipalPaydownSettled | null | undefined;
+};
+
+/**
  * The date that the entry was booked on
  */
 export type EntryProcessDate = {
@@ -2689,7 +2823,7 @@ export type EntryProcessDate = {
 };
 
 /**
- * The quantity of shares bought, sold, or moved. For entries/ activities involving Fixed Income assets, quantity is expressed as par value Required for trades and memos, optional for movements.
+ * The quantity of shares bought, sold, or moved. For entries/ activities involving Fixed Income assets, quantity is expressed as par valueRequired for trades and memos, optional for movements.
  */
 export type EntryQuantity = {
   /**
@@ -2832,6 +2966,10 @@ export enum EntryRedemptionFullSubtype {
   RedemptionOfWarrants = "REDEMPTION_OF_WARRANTS",
   InterimPayment = "INTERIM_PAYMENT",
   FinalPayment = "FINAL_PAYMENT",
+  FullPrerefunding = "FULL_PREREFUNDING",
+  PartialPrerefunding = "PARTIAL_PREREFUNDING",
+  PartialDefeasance = "PARTIAL_DEFEASANCE",
+  SelfTender = "SELF_TENDER",
 }
 /**
  * Corresponds to the subtype of corporaction type
@@ -2962,6 +3100,59 @@ export type EntryRedemptionPartialQuantity = {
 };
 
 /**
+ * Corresponds to the subtype of corporate action type
+ */
+export enum EntryRedemptionPartialSubtype {
+  CorporateactionsubtypeUnspecified = "CORPORATEACTIONSUBTYPE_UNSPECIFIED",
+  AdditionalDividend = "ADDITIONAL_DIVIDEND",
+  ApproximateRate = "APPROXIMATE_RATE",
+  DividendArrears = "DIVIDEND_ARREARS",
+  DividendCancelled = "DIVIDEND_CANCELLED",
+  DividendPaymentTaxClassifications = "DIVIDEND_PAYMENT_TAX_CLASSIFICATIONS",
+  DividendRescinded = "DIVIDEND_RESCINDED",
+  EstimatedReturnOfCapital = "ESTIMATED_RETURN_OF_CAPITAL",
+  EstimatedReturnOfCapitalPlusIncome =
+    "ESTIMATED_RETURN_OF_CAPITAL_PLUS_INCOME",
+  ExtraDividend = "EXTRA_DIVIDEND",
+  ExtraDividendPlusIncome = "EXTRA_DIVIDEND_PLUS_INCOME",
+  FinalPaymentTransferBooksAreClosed =
+    "FINAL_PAYMENT_TRANSFER_BOOKS_ARE_CLOSED",
+  GrossRate = "GROSS_RATE",
+  InitialDividend = "INITIAL_DIVIDEND",
+  InitialDividendLongPeriod = "INITIAL_DIVIDEND_LONG_PERIOD",
+  InitialDividendShortPeriod = "INITIAL_DIVIDEND_SHORT_PERIOD",
+  LimitedPartnershipDistribution = "LIMITED_PARTNERSHIP_DISTRIBUTION",
+  Liquidation = "LIQUIDATION",
+  NetRate = "NET_RATE",
+  Other = "OTHER",
+  ProceedsFromSaleOfRights = "PROCEEDS_FROM_SALE_OF_RIGHTS",
+  RegularDividend = "REGULAR_DIVIDEND",
+  ReturnOfCapital = "RETURN_OF_CAPITAL",
+  ReturnOfCapitalPlusIncome = "RETURN_OF_CAPITAL_PLUS_INCOME",
+  SpecialDividend = "SPECIAL_DIVIDEND",
+  SpecialDividendPlusIncome = "SPECIAL_DIVIDEND_PLUS_INCOME",
+  YearEndDividend = "YEAR_END_DIVIDEND",
+  YearEndDividendPlusIncome = "YEAR_END_DIVIDEND_PLUS_INCOME",
+  Partial = "PARTIAL",
+  Full = "FULL",
+  Maturity = "MATURITY",
+  Termination = "TERMINATION",
+  RedemptionOfWarrants = "REDEMPTION_OF_WARRANTS",
+  InterimPayment = "INTERIM_PAYMENT",
+  FinalPayment = "FINAL_PAYMENT",
+  FullPrerefunding = "FULL_PREREFUNDING",
+  PartialPrerefunding = "PARTIAL_PREREFUNDING",
+  PartialDefeasance = "PARTIAL_DEFEASANCE",
+  SelfTender = "SELF_TENDER",
+}
+/**
+ * Corresponds to the subtype of corporate action type
+ */
+export type EntryRedemptionPartialSubtypeOpen = OpenEnum<
+  typeof EntryRedemptionPartialSubtype
+>;
+
+/**
  * Used when securities are redeemed by the issuer for cash, in part, before their scheduled maturity date and details related to the redemption. The outstanding amount of securities will be proportionally reduced based on a specific percentage of holding
  */
 export type RedemptionPartial = {
@@ -2988,6 +3179,10 @@ export type RedemptionPartial = {
    * Corresponds to the position's trade quantity
    */
   quantity?: EntryRedemptionPartialQuantity | null | undefined;
+  /**
+   * Corresponds to the subtype of corporate action type
+   */
+  subtype?: EntryRedemptionPartialSubtypeOpen | undefined;
 };
 
 /**
@@ -3433,6 +3628,11 @@ export type SettleDate = {
    */
   year?: number | undefined;
 };
+
+/**
+ * Used to record adjustments to the Short Memo location in the case of bookkeeping errors
+ */
+export type ShortPositionAdjustment = {};
 
 /**
  * Denotes whether the trade is a buy or sell
@@ -3944,6 +4144,7 @@ export enum TenderOfferType {
   TenderOfferTypeUnspecified = "TENDER_OFFER_TYPE_UNSPECIFIED",
   OddLotTender = "ODD_LOT_TENDER",
   DutchAuction = "DUTCH_AUCTION",
+  SelfTender = "SELF_TENDER",
 }
 /**
  * the type of tender offer
@@ -4166,6 +4367,122 @@ export type EntryTrade = {
 };
 
 /**
+ * The reason for the contribution
+ */
+export enum EntryContributionType {
+  ContributionTypeUnspecified = "CONTRIBUTION_TYPE_UNSPECIFIED",
+  Regular = "REGULAR",
+  Employee = "EMPLOYEE",
+  Employer = "EMPLOYER",
+  Recharacterization = "RECHARACTERIZATION",
+  Rollover60Day = "ROLLOVER_60_DAY",
+  RolloverDirect = "ROLLOVER_DIRECT",
+  Transfer = "TRANSFER",
+  TrusteeFee = "TRUSTEE_FEE",
+  Conversion = "CONVERSION",
+  Repayment = "REPAYMENT",
+  ContributionNonReportable = "CONTRIBUTION_NON_REPORTABLE",
+}
+/**
+ * The reason for the contribution
+ */
+export type EntryContributionTypeOpen = OpenEnum<typeof EntryContributionType>;
+
+/**
+ * Contribution context when assets are moving into a retirement account
+ */
+export type Contribution = {
+  /**
+   * The reason for the contribution
+   */
+  contributionType?: EntryContributionTypeOpen | undefined;
+  /**
+   * Tax year the contribution should be applied to
+   */
+  contributionYear?: number | undefined;
+  /**
+   * Human readable account identifier for the account the assets were journaled from.
+   */
+  originatingAccountNumber?: string | undefined;
+};
+
+/**
+ * The reason for the distribution
+ */
+export enum EntryTransferDistributionType {
+  DistributionTypeUnspecified = "DISTRIBUTION_TYPE_UNSPECIFIED",
+  Premature = "PREMATURE",
+  Disability = "DISABILITY",
+  Death = "DEATH",
+  Normal = "NORMAL",
+  Sosepp = "SOSEPP",
+  RolloverToQualifiedPlan = "ROLLOVER_TO_QUALIFIED_PLAN",
+  RolloverToIra = "ROLLOVER_TO_IRA",
+  DistTransfer = "DIST_TRANSFER",
+  ExcessContributionRemovalBeforeTaxDeadline =
+    "EXCESS_CONTRIBUTION_REMOVAL_BEFORE_TAX_DEADLINE",
+  ExcessContributionRemovalAfterTaxDeadline =
+    "EXCESS_CONTRIBUTION_REMOVAL_AFTER_TAX_DEADLINE",
+  RecharacterizationPriorYear = "RECHARACTERIZATION_PRIOR_YEAR",
+  RecharacterizationCurrentYear = "RECHARACTERIZATION_CURRENT_YEAR",
+  DistConversion = "DIST_CONVERSION",
+  ManagementFee = "MANAGEMENT_FEE",
+  PrematureSimpleIraLessThan2Years = "PREMATURE_SIMPLE_IRA_LESS_THAN_2_YEARS",
+  NormalRothIraGreaterThan5Years = "NORMAL_ROTH_IRA_GREATER_THAN_5_YEARS",
+  PlanLoan401K = "PLAN_LOAN_401K",
+  NetIncomeAttributable = "NET_INCOME_ATTRIBUTABLE",
+  Revocation = "REVOCATION",
+  NonReportable = "NON_REPORTABLE",
+  QualifiedCharitableDistribution = "QUALIFIED_CHARITABLE_DISTRIBUTION",
+}
+/**
+ * The reason for the distribution
+ */
+export type EntryTransferDistributionTypeOpen = OpenEnum<
+  typeof EntryTransferDistributionType
+>;
+
+/**
+ * Additional years associated with a removal of excess distribution. Populated when distribution_type is EXCESS_CONTRIBUTION_REMOVAL_BEFORE_TAX_DEADLINE or NET_INCOME_ATTRIBUTABLE
+ */
+export type EntryExcessRemoval = {
+  /**
+   * Tax year the excess contribution being removed was applied to
+   */
+  contributionTaxYear?: number | undefined;
+  /**
+   * Calendar year the excess contribution was deposited, which may differ from contribution_tax_year
+   */
+  yearContributionDeposited?: number | undefined;
+};
+
+/**
+ * Distribution context when assets are moving out of a retirement account
+ */
+export type Distribution = {
+  /**
+   * Human readable account identifier for the account the assets were journaled to.
+   */
+  destinationAccountNumber?: string | undefined;
+  /**
+   * The reason for the distribution
+   */
+  distributionType?: EntryTransferDistributionTypeOpen | undefined;
+  /**
+   * Tax year the distribution should be applied to
+   */
+  distributionYear?: number | undefined;
+  /**
+   * Additional years associated with a removal of excess distribution. Populated when distribution_type is EXCESS_CONTRIBUTION_REMOVAL_BEFORE_TAX_DEADLINE or NET_INCOME_ATTRIBUTABLE
+   */
+  excessRemoval?: EntryExcessRemoval | null | undefined;
+  /**
+   * Indicates whether or not a distribution is a full liquidation of a tax-advantaged account
+   */
+  totalDistribution?: boolean | undefined;
+};
+
+/**
  * Total value of the securities being transferred. Used for sponsored transfers activity to ensure cost basis is accurately moved with the assets to the new account
  */
 export type EntryTransferFairMarketValue = {
@@ -4208,6 +4525,8 @@ export enum EntryTransferType {
   StockReward = "STOCK_REWARD",
   TokenizationTransfer = "TOKENIZATION_TRANSFER",
   Escheatment = "ESCHEATMENT",
+  RetirementJournal = "RETIREMENT_JOURNAL",
+  PositionTransfer = "POSITION_TRANSFER",
 }
 /**
  * Provides more detail on the type of transfer
@@ -4227,6 +4546,18 @@ export type EntryTransfer = {
    */
   clientBrokerage?: string | undefined;
   /**
+   * Contribution context when assets are moving into a retirement account
+   */
+  contribution?: Contribution | null | undefined;
+  /**
+   * Account number that positions are being moved TO. Populated on the sending leg of the journal so the sender's activity can identify the destination account PII: on a third party transfer the counterparty belongs to another client -- omit, mask, or use a non-identifying name.
+   */
+  destinationAccountNumber?: string | undefined;
+  /**
+   * Distribution context when assets are moving out of a retirement account
+   */
+  distribution?: Distribution | null | undefined;
+  /**
    * Total value of the securities being transferred. Used for sponsored transfers activity to ensure cost basis is accurately moved with the assets to the new account
    */
   fairMarketValue?: EntryTransferFairMarketValue | null | undefined;
@@ -4234,6 +4565,10 @@ export type EntryTransfer = {
    * Date from which the asset was valued and used in the fair market value calculation
    */
   fairMarketValueDate?: EntryFairMarketValueDate | null | undefined;
+  /**
+   * Account number that positions are being moved FROM. Populated on the receiving leg of the journal so the recipient's activity can identify the source account PII: on a third party transfer the counterparty belongs to another client -- omit, mask, or use a non-identifying name.
+   */
+  originatingAccountNumber?: string | undefined;
   /**
    * Provides more detail on the type of transfer
    */
@@ -4398,6 +4733,20 @@ export enum EntryDistributionType {
 export type EntryDistributionTypeOpen = OpenEnum<typeof EntryDistributionType>;
 
 /**
+ * Additional years associated with a removal of excess distribution. Populated when distribution_type is EXCESS_CONTRIBUTION_REMOVAL_BEFORE_TAX_DEADLINE or NET_INCOME_ATTRIBUTABLE
+ */
+export type ExcessRemoval = {
+  /**
+   * Tax year the excess contribution being removed was applied to
+   */
+  contributionTaxYear?: number | undefined;
+  /**
+   * Calendar year the excess contribution was deposited, which may differ from contribution_tax_year
+   */
+  yearContributionDeposited?: number | undefined;
+};
+
+/**
  * Used for descriptive purposes only. Indicates the type of retirement account
  */
 export enum RetirementType {
@@ -4428,6 +4777,7 @@ export enum EntryWithdrawalType {
   Ict = "ICT",
   Journal = "JOURNAL",
   ExternalAch = "EXTERNAL_ACH",
+  HoldingsGroup = "HOLDINGS_GROUP",
 }
 /**
  * Provides information on the method through which a deposit/ withdrawal was initiated
@@ -4462,6 +4812,10 @@ export type Withdrawal = {
    * tax year associated with the distribution
    */
   distributionYear?: number | undefined;
+  /**
+   * Additional years associated with a removal of excess distribution. Populated when distribution_type is EXCESS_CONTRIBUTION_REMOVAL_BEFORE_TAX_DEADLINE or NET_INCOME_ATTRIBUTABLE
+   */
+  excessRemoval?: ExcessRemoval | null | undefined;
   /**
    * Unique tracking number provided to allow tracking a wire transfer from the initiating bank to the receiving bank
    */
@@ -4861,6 +5215,10 @@ export type Entry = {
    */
   liquidation?: Liquidation | null | undefined;
   /**
+   * Used to record daily mark-to-market adjustments for short positions
+   */
+  markToMarket?: MarkToMarket | null | undefined;
+  /**
    * Used to record he final repayment, usually in cash, by an issuer for the entire issue, or remaining outstanding securities of a specific security on a specified date and details related to the maturity
    */
   maturity?: Maturity | null | undefined;
@@ -4901,11 +5259,15 @@ export type Entry = {
    */
   price?: EntryPrice | null | undefined;
   /**
+   * Used to record principal payments on fixed income pool factor securities
+   */
+  principalPaydown?: PrincipalPaydown | null | undefined;
+  /**
    * The date that the entry was booked on
    */
   processDate?: EntryProcessDate | null | undefined;
   /**
-   * The quantity of shares bought, sold, or moved. For entries/ activities involving Fixed Income assets, quantity is expressed as par value Required for trades and memos, optional for movements.
+   * The quantity of shares bought, sold, or moved. For entries/ activities involving Fixed Income assets, quantity is expressed as par valueRequired for trades and memos, optional for movements.
    */
   quantity?: EntryQuantity | null | undefined;
   /**
@@ -4948,6 +5310,10 @@ export type Entry = {
    * The date a given entry/ activity will officially settle
    */
   settleDate?: SettleDate | null | undefined;
+  /**
+   * Used to record adjustments to the Short Memo location in the case of bookkeeping errors
+   */
+  shortPositionAdjustment?: ShortPositionAdjustment | null | undefined;
   /**
    * Denotes whether the trade is a buy or sell
    */
@@ -11610,6 +11976,50 @@ export function liquidationFromJSON(
 }
 
 /** @internal */
+export const MarkToMarket$inboundSchema: z.ZodType<
+  MarkToMarket,
+  z.ZodTypeDef,
+  unknown
+> = z.object({});
+
+/** @internal */
+export type MarkToMarket$Outbound = {};
+
+/** @internal */
+export const MarkToMarket$outboundSchema: z.ZodType<
+  MarkToMarket$Outbound,
+  z.ZodTypeDef,
+  MarkToMarket
+> = z.object({});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace MarkToMarket$ {
+  /** @deprecated use `MarkToMarket$inboundSchema` instead. */
+  export const inboundSchema = MarkToMarket$inboundSchema;
+  /** @deprecated use `MarkToMarket$outboundSchema` instead. */
+  export const outboundSchema = MarkToMarket$outboundSchema;
+  /** @deprecated use `MarkToMarket$Outbound` instead. */
+  export type Outbound = MarkToMarket$Outbound;
+}
+
+export function markToMarketToJSON(markToMarket: MarkToMarket): string {
+  return JSON.stringify(MarkToMarket$outboundSchema.parse(markToMarket));
+}
+
+export function markToMarketFromJSON(
+  jsonString: string,
+): SafeParseResult<MarkToMarket, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => MarkToMarket$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'MarkToMarket' from JSON`,
+  );
+}
+
+/** @internal */
 export const EntryMaturityCashRate$inboundSchema: z.ZodType<
   EntryMaturityCashRate,
   z.ZodTypeDef,
@@ -13424,6 +13834,452 @@ export function entryPriceFromJSON(
 }
 
 /** @internal */
+export const EntryPrincipalPaydownCashRate$inboundSchema: z.ZodType<
+  EntryPrincipalPaydownCashRate,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  value: z.string().optional(),
+});
+
+/** @internal */
+export type EntryPrincipalPaydownCashRate$Outbound = {
+  value?: string | undefined;
+};
+
+/** @internal */
+export const EntryPrincipalPaydownCashRate$outboundSchema: z.ZodType<
+  EntryPrincipalPaydownCashRate$Outbound,
+  z.ZodTypeDef,
+  EntryPrincipalPaydownCashRate
+> = z.object({
+  value: z.string().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryPrincipalPaydownCashRate$ {
+  /** @deprecated use `EntryPrincipalPaydownCashRate$inboundSchema` instead. */
+  export const inboundSchema = EntryPrincipalPaydownCashRate$inboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownCashRate$outboundSchema` instead. */
+  export const outboundSchema = EntryPrincipalPaydownCashRate$outboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownCashRate$Outbound` instead. */
+  export type Outbound = EntryPrincipalPaydownCashRate$Outbound;
+}
+
+export function entryPrincipalPaydownCashRateToJSON(
+  entryPrincipalPaydownCashRate: EntryPrincipalPaydownCashRate,
+): string {
+  return JSON.stringify(
+    EntryPrincipalPaydownCashRate$outboundSchema.parse(
+      entryPrincipalPaydownCashRate,
+    ),
+  );
+}
+
+export function entryPrincipalPaydownCashRateFromJSON(
+  jsonString: string,
+): SafeParseResult<EntryPrincipalPaydownCashRate, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => EntryPrincipalPaydownCashRate$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'EntryPrincipalPaydownCashRate' from JSON`,
+  );
+}
+
+/** @internal */
+export const EntryPrincipalPaydownCorporateActionGeneralInformation$inboundSchema:
+  z.ZodType<
+    EntryPrincipalPaydownCorporateActionGeneralInformation,
+    z.ZodTypeDef,
+    unknown
+  > = z.object({
+    corporate_action_id: z.string().optional(),
+    disbursed_asset_id: z.string().optional(),
+    disbursed_cusip: z.string().optional(),
+    disbursed_symbol_description: z.string().optional(),
+    target_asset_id: z.string().optional(),
+    target_cusip: z.string().optional(),
+    target_symbol_description: z.string().optional(),
+  }).transform((v) => {
+    return remap$(v, {
+      "corporate_action_id": "corporateActionId",
+      "disbursed_asset_id": "disbursedAssetId",
+      "disbursed_cusip": "disbursedCusip",
+      "disbursed_symbol_description": "disbursedSymbolDescription",
+      "target_asset_id": "targetAssetId",
+      "target_cusip": "targetCusip",
+      "target_symbol_description": "targetSymbolDescription",
+    });
+  });
+
+/** @internal */
+export type EntryPrincipalPaydownCorporateActionGeneralInformation$Outbound = {
+  corporate_action_id?: string | undefined;
+  disbursed_asset_id?: string | undefined;
+  disbursed_cusip?: string | undefined;
+  disbursed_symbol_description?: string | undefined;
+  target_asset_id?: string | undefined;
+  target_cusip?: string | undefined;
+  target_symbol_description?: string | undefined;
+};
+
+/** @internal */
+export const EntryPrincipalPaydownCorporateActionGeneralInformation$outboundSchema:
+  z.ZodType<
+    EntryPrincipalPaydownCorporateActionGeneralInformation$Outbound,
+    z.ZodTypeDef,
+    EntryPrincipalPaydownCorporateActionGeneralInformation
+  > = z.object({
+    corporateActionId: z.string().optional(),
+    disbursedAssetId: z.string().optional(),
+    disbursedCusip: z.string().optional(),
+    disbursedSymbolDescription: z.string().optional(),
+    targetAssetId: z.string().optional(),
+    targetCusip: z.string().optional(),
+    targetSymbolDescription: z.string().optional(),
+  }).transform((v) => {
+    return remap$(v, {
+      corporateActionId: "corporate_action_id",
+      disbursedAssetId: "disbursed_asset_id",
+      disbursedCusip: "disbursed_cusip",
+      disbursedSymbolDescription: "disbursed_symbol_description",
+      targetAssetId: "target_asset_id",
+      targetCusip: "target_cusip",
+      targetSymbolDescription: "target_symbol_description",
+    });
+  });
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryPrincipalPaydownCorporateActionGeneralInformation$ {
+  /** @deprecated use `EntryPrincipalPaydownCorporateActionGeneralInformation$inboundSchema` instead. */
+  export const inboundSchema =
+    EntryPrincipalPaydownCorporateActionGeneralInformation$inboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownCorporateActionGeneralInformation$outboundSchema` instead. */
+  export const outboundSchema =
+    EntryPrincipalPaydownCorporateActionGeneralInformation$outboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownCorporateActionGeneralInformation$Outbound` instead. */
+  export type Outbound =
+    EntryPrincipalPaydownCorporateActionGeneralInformation$Outbound;
+}
+
+export function entryPrincipalPaydownCorporateActionGeneralInformationToJSON(
+  entryPrincipalPaydownCorporateActionGeneralInformation:
+    EntryPrincipalPaydownCorporateActionGeneralInformation,
+): string {
+  return JSON.stringify(
+    EntryPrincipalPaydownCorporateActionGeneralInformation$outboundSchema.parse(
+      entryPrincipalPaydownCorporateActionGeneralInformation,
+    ),
+  );
+}
+
+export function entryPrincipalPaydownCorporateActionGeneralInformationFromJSON(
+  jsonString: string,
+): SafeParseResult<
+  EntryPrincipalPaydownCorporateActionGeneralInformation,
+  SDKValidationError
+> {
+  return safeParse(
+    jsonString,
+    (x) =>
+      EntryPrincipalPaydownCorporateActionGeneralInformation$inboundSchema
+        .parse(JSON.parse(x)),
+    `Failed to parse 'EntryPrincipalPaydownCorporateActionGeneralInformation' from JSON`,
+  );
+}
+
+/** @internal */
+export const EntryPrincipalPaydownPaymentDate$inboundSchema: z.ZodType<
+  EntryPrincipalPaydownPaymentDate,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/** @internal */
+export type EntryPrincipalPaydownPaymentDate$Outbound = {
+  day?: number | undefined;
+  month?: number | undefined;
+  year?: number | undefined;
+};
+
+/** @internal */
+export const EntryPrincipalPaydownPaymentDate$outboundSchema: z.ZodType<
+  EntryPrincipalPaydownPaymentDate$Outbound,
+  z.ZodTypeDef,
+  EntryPrincipalPaydownPaymentDate
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryPrincipalPaydownPaymentDate$ {
+  /** @deprecated use `EntryPrincipalPaydownPaymentDate$inboundSchema` instead. */
+  export const inboundSchema = EntryPrincipalPaydownPaymentDate$inboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownPaymentDate$outboundSchema` instead. */
+  export const outboundSchema = EntryPrincipalPaydownPaymentDate$outboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownPaymentDate$Outbound` instead. */
+  export type Outbound = EntryPrincipalPaydownPaymentDate$Outbound;
+}
+
+export function entryPrincipalPaydownPaymentDateToJSON(
+  entryPrincipalPaydownPaymentDate: EntryPrincipalPaydownPaymentDate,
+): string {
+  return JSON.stringify(
+    EntryPrincipalPaydownPaymentDate$outboundSchema.parse(
+      entryPrincipalPaydownPaymentDate,
+    ),
+  );
+}
+
+export function entryPrincipalPaydownPaymentDateFromJSON(
+  jsonString: string,
+): SafeParseResult<EntryPrincipalPaydownPaymentDate, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => EntryPrincipalPaydownPaymentDate$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'EntryPrincipalPaydownPaymentDate' from JSON`,
+  );
+}
+
+/** @internal */
+export const EntryPrincipalPaydownRecordDate$inboundSchema: z.ZodType<
+  EntryPrincipalPaydownRecordDate,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/** @internal */
+export type EntryPrincipalPaydownRecordDate$Outbound = {
+  day?: number | undefined;
+  month?: number | undefined;
+  year?: number | undefined;
+};
+
+/** @internal */
+export const EntryPrincipalPaydownRecordDate$outboundSchema: z.ZodType<
+  EntryPrincipalPaydownRecordDate$Outbound,
+  z.ZodTypeDef,
+  EntryPrincipalPaydownRecordDate
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryPrincipalPaydownRecordDate$ {
+  /** @deprecated use `EntryPrincipalPaydownRecordDate$inboundSchema` instead. */
+  export const inboundSchema = EntryPrincipalPaydownRecordDate$inboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownRecordDate$outboundSchema` instead. */
+  export const outboundSchema = EntryPrincipalPaydownRecordDate$outboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownRecordDate$Outbound` instead. */
+  export type Outbound = EntryPrincipalPaydownRecordDate$Outbound;
+}
+
+export function entryPrincipalPaydownRecordDateToJSON(
+  entryPrincipalPaydownRecordDate: EntryPrincipalPaydownRecordDate,
+): string {
+  return JSON.stringify(
+    EntryPrincipalPaydownRecordDate$outboundSchema.parse(
+      entryPrincipalPaydownRecordDate,
+    ),
+  );
+}
+
+export function entryPrincipalPaydownRecordDateFromJSON(
+  jsonString: string,
+): SafeParseResult<EntryPrincipalPaydownRecordDate, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => EntryPrincipalPaydownRecordDate$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'EntryPrincipalPaydownRecordDate' from JSON`,
+  );
+}
+
+/** @internal */
+export const EntryPrincipalPaydownSettled$inboundSchema: z.ZodType<
+  EntryPrincipalPaydownSettled,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  value: z.string().optional(),
+});
+
+/** @internal */
+export type EntryPrincipalPaydownSettled$Outbound = {
+  value?: string | undefined;
+};
+
+/** @internal */
+export const EntryPrincipalPaydownSettled$outboundSchema: z.ZodType<
+  EntryPrincipalPaydownSettled$Outbound,
+  z.ZodTypeDef,
+  EntryPrincipalPaydownSettled
+> = z.object({
+  value: z.string().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryPrincipalPaydownSettled$ {
+  /** @deprecated use `EntryPrincipalPaydownSettled$inboundSchema` instead. */
+  export const inboundSchema = EntryPrincipalPaydownSettled$inboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownSettled$outboundSchema` instead. */
+  export const outboundSchema = EntryPrincipalPaydownSettled$outboundSchema;
+  /** @deprecated use `EntryPrincipalPaydownSettled$Outbound` instead. */
+  export type Outbound = EntryPrincipalPaydownSettled$Outbound;
+}
+
+export function entryPrincipalPaydownSettledToJSON(
+  entryPrincipalPaydownSettled: EntryPrincipalPaydownSettled,
+): string {
+  return JSON.stringify(
+    EntryPrincipalPaydownSettled$outboundSchema.parse(
+      entryPrincipalPaydownSettled,
+    ),
+  );
+}
+
+export function entryPrincipalPaydownSettledFromJSON(
+  jsonString: string,
+): SafeParseResult<EntryPrincipalPaydownSettled, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => EntryPrincipalPaydownSettled$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'EntryPrincipalPaydownSettled' from JSON`,
+  );
+}
+
+/** @internal */
+export const PrincipalPaydown$inboundSchema: z.ZodType<
+  PrincipalPaydown,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  cash_rate: z.nullable(
+    z.lazy(() => EntryPrincipalPaydownCashRate$inboundSchema),
+  ).optional(),
+  corporate_action_general_information: z.nullable(
+    z.lazy(() =>
+      EntryPrincipalPaydownCorporateActionGeneralInformation$inboundSchema
+    ),
+  ).optional(),
+  payment_date: z.nullable(
+    z.lazy(() => EntryPrincipalPaydownPaymentDate$inboundSchema),
+  ).optional(),
+  record_date: z.nullable(
+    z.lazy(() => EntryPrincipalPaydownRecordDate$inboundSchema),
+  ).optional(),
+  settled: z.nullable(z.lazy(() => EntryPrincipalPaydownSettled$inboundSchema))
+    .optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "cash_rate": "cashRate",
+    "corporate_action_general_information": "corporateActionGeneralInformation",
+    "payment_date": "paymentDate",
+    "record_date": "recordDate",
+  });
+});
+
+/** @internal */
+export type PrincipalPaydown$Outbound = {
+  cash_rate?: EntryPrincipalPaydownCashRate$Outbound | null | undefined;
+  corporate_action_general_information?:
+    | EntryPrincipalPaydownCorporateActionGeneralInformation$Outbound
+    | null
+    | undefined;
+  payment_date?: EntryPrincipalPaydownPaymentDate$Outbound | null | undefined;
+  record_date?: EntryPrincipalPaydownRecordDate$Outbound | null | undefined;
+  settled?: EntryPrincipalPaydownSettled$Outbound | null | undefined;
+};
+
+/** @internal */
+export const PrincipalPaydown$outboundSchema: z.ZodType<
+  PrincipalPaydown$Outbound,
+  z.ZodTypeDef,
+  PrincipalPaydown
+> = z.object({
+  cashRate: z.nullable(
+    z.lazy(() => EntryPrincipalPaydownCashRate$outboundSchema),
+  ).optional(),
+  corporateActionGeneralInformation: z.nullable(
+    z.lazy(() =>
+      EntryPrincipalPaydownCorporateActionGeneralInformation$outboundSchema
+    ),
+  ).optional(),
+  paymentDate: z.nullable(
+    z.lazy(() => EntryPrincipalPaydownPaymentDate$outboundSchema),
+  ).optional(),
+  recordDate: z.nullable(
+    z.lazy(() => EntryPrincipalPaydownRecordDate$outboundSchema),
+  ).optional(),
+  settled: z.nullable(z.lazy(() => EntryPrincipalPaydownSettled$outboundSchema))
+    .optional(),
+}).transform((v) => {
+  return remap$(v, {
+    cashRate: "cash_rate",
+    corporateActionGeneralInformation: "corporate_action_general_information",
+    paymentDate: "payment_date",
+    recordDate: "record_date",
+  });
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace PrincipalPaydown$ {
+  /** @deprecated use `PrincipalPaydown$inboundSchema` instead. */
+  export const inboundSchema = PrincipalPaydown$inboundSchema;
+  /** @deprecated use `PrincipalPaydown$outboundSchema` instead. */
+  export const outboundSchema = PrincipalPaydown$outboundSchema;
+  /** @deprecated use `PrincipalPaydown$Outbound` instead. */
+  export type Outbound = PrincipalPaydown$Outbound;
+}
+
+export function principalPaydownToJSON(
+  principalPaydown: PrincipalPaydown,
+): string {
+  return JSON.stringify(
+    PrincipalPaydown$outboundSchema.parse(principalPaydown),
+  );
+}
+
+export function principalPaydownFromJSON(
+  jsonString: string,
+): SafeParseResult<PrincipalPaydown, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => PrincipalPaydown$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'PrincipalPaydown' from JSON`,
+  );
+}
+
+/** @internal */
 export const EntryProcessDate$inboundSchema: z.ZodType<
   EntryProcessDate,
   z.ZodTypeDef,
@@ -14326,6 +15182,38 @@ export function entryRedemptionPartialQuantityFromJSON(
 }
 
 /** @internal */
+export const EntryRedemptionPartialSubtype$inboundSchema: z.ZodType<
+  EntryRedemptionPartialSubtypeOpen,
+  z.ZodTypeDef,
+  unknown
+> = z
+  .union([
+    z.nativeEnum(EntryRedemptionPartialSubtype),
+    z.string().transform(catchUnrecognizedEnum),
+  ]);
+
+/** @internal */
+export const EntryRedemptionPartialSubtype$outboundSchema: z.ZodType<
+  EntryRedemptionPartialSubtypeOpen,
+  z.ZodTypeDef,
+  EntryRedemptionPartialSubtypeOpen
+> = z.union([
+  z.nativeEnum(EntryRedemptionPartialSubtype),
+  z.string().and(z.custom<Unrecognized<string>>()),
+]);
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryRedemptionPartialSubtype$ {
+  /** @deprecated use `EntryRedemptionPartialSubtype$inboundSchema` instead. */
+  export const inboundSchema = EntryRedemptionPartialSubtype$inboundSchema;
+  /** @deprecated use `EntryRedemptionPartialSubtype$outboundSchema` instead. */
+  export const outboundSchema = EntryRedemptionPartialSubtype$outboundSchema;
+}
+
+/** @internal */
 export const RedemptionPartial$inboundSchema: z.ZodType<
   RedemptionPartial,
   z.ZodTypeDef,
@@ -14346,6 +15234,7 @@ export const RedemptionPartial$inboundSchema: z.ZodType<
   quantity: z.nullable(
     z.lazy(() => EntryRedemptionPartialQuantity$inboundSchema),
   ).optional(),
+  subtype: EntryRedemptionPartialSubtype$inboundSchema.optional(),
 }).transform((v) => {
   return remap$(v, {
     "cash_rate": "cashRate",
@@ -14364,6 +15253,7 @@ export type RedemptionPartial$Outbound = {
     | undefined;
   payment_date?: EntryRedemptionPartialPaymentDate$Outbound | null | undefined;
   quantity?: EntryRedemptionPartialQuantity$Outbound | null | undefined;
+  subtype?: string | undefined;
 };
 
 /** @internal */
@@ -14387,6 +15277,7 @@ export const RedemptionPartial$outboundSchema: z.ZodType<
   quantity: z.nullable(
     z.lazy(() => EntryRedemptionPartialQuantity$outboundSchema),
   ).optional(),
+  subtype: EntryRedemptionPartialSubtype$outboundSchema.optional(),
 }).transform((v) => {
   return remap$(v, {
     cashRate: "cash_rate",
@@ -16079,6 +16970,54 @@ export function settleDateFromJSON(
     jsonString,
     (x) => SettleDate$inboundSchema.parse(JSON.parse(x)),
     `Failed to parse 'SettleDate' from JSON`,
+  );
+}
+
+/** @internal */
+export const ShortPositionAdjustment$inboundSchema: z.ZodType<
+  ShortPositionAdjustment,
+  z.ZodTypeDef,
+  unknown
+> = z.object({});
+
+/** @internal */
+export type ShortPositionAdjustment$Outbound = {};
+
+/** @internal */
+export const ShortPositionAdjustment$outboundSchema: z.ZodType<
+  ShortPositionAdjustment$Outbound,
+  z.ZodTypeDef,
+  ShortPositionAdjustment
+> = z.object({});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace ShortPositionAdjustment$ {
+  /** @deprecated use `ShortPositionAdjustment$inboundSchema` instead. */
+  export const inboundSchema = ShortPositionAdjustment$inboundSchema;
+  /** @deprecated use `ShortPositionAdjustment$outboundSchema` instead. */
+  export const outboundSchema = ShortPositionAdjustment$outboundSchema;
+  /** @deprecated use `ShortPositionAdjustment$Outbound` instead. */
+  export type Outbound = ShortPositionAdjustment$Outbound;
+}
+
+export function shortPositionAdjustmentToJSON(
+  shortPositionAdjustment: ShortPositionAdjustment,
+): string {
+  return JSON.stringify(
+    ShortPositionAdjustment$outboundSchema.parse(shortPositionAdjustment),
+  );
+}
+
+export function shortPositionAdjustmentFromJSON(
+  jsonString: string,
+): SafeParseResult<ShortPositionAdjustment, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => ShortPositionAdjustment$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'ShortPositionAdjustment' from JSON`,
   );
 }
 
@@ -18407,6 +19346,285 @@ export function entryTradeFromJSON(
 }
 
 /** @internal */
+export const EntryContributionType$inboundSchema: z.ZodType<
+  EntryContributionTypeOpen,
+  z.ZodTypeDef,
+  unknown
+> = z
+  .union([
+    z.nativeEnum(EntryContributionType),
+    z.string().transform(catchUnrecognizedEnum),
+  ]);
+
+/** @internal */
+export const EntryContributionType$outboundSchema: z.ZodType<
+  EntryContributionTypeOpen,
+  z.ZodTypeDef,
+  EntryContributionTypeOpen
+> = z.union([
+  z.nativeEnum(EntryContributionType),
+  z.string().and(z.custom<Unrecognized<string>>()),
+]);
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryContributionType$ {
+  /** @deprecated use `EntryContributionType$inboundSchema` instead. */
+  export const inboundSchema = EntryContributionType$inboundSchema;
+  /** @deprecated use `EntryContributionType$outboundSchema` instead. */
+  export const outboundSchema = EntryContributionType$outboundSchema;
+}
+
+/** @internal */
+export const Contribution$inboundSchema: z.ZodType<
+  Contribution,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  contribution_type: EntryContributionType$inboundSchema.optional(),
+  contribution_year: z.number().int().optional(),
+  originating_account_number: z.string().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "contribution_type": "contributionType",
+    "contribution_year": "contributionYear",
+    "originating_account_number": "originatingAccountNumber",
+  });
+});
+
+/** @internal */
+export type Contribution$Outbound = {
+  contribution_type?: string | undefined;
+  contribution_year?: number | undefined;
+  originating_account_number?: string | undefined;
+};
+
+/** @internal */
+export const Contribution$outboundSchema: z.ZodType<
+  Contribution$Outbound,
+  z.ZodTypeDef,
+  Contribution
+> = z.object({
+  contributionType: EntryContributionType$outboundSchema.optional(),
+  contributionYear: z.number().int().optional(),
+  originatingAccountNumber: z.string().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    contributionType: "contribution_type",
+    contributionYear: "contribution_year",
+    originatingAccountNumber: "originating_account_number",
+  });
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace Contribution$ {
+  /** @deprecated use `Contribution$inboundSchema` instead. */
+  export const inboundSchema = Contribution$inboundSchema;
+  /** @deprecated use `Contribution$outboundSchema` instead. */
+  export const outboundSchema = Contribution$outboundSchema;
+  /** @deprecated use `Contribution$Outbound` instead. */
+  export type Outbound = Contribution$Outbound;
+}
+
+export function contributionToJSON(contribution: Contribution): string {
+  return JSON.stringify(Contribution$outboundSchema.parse(contribution));
+}
+
+export function contributionFromJSON(
+  jsonString: string,
+): SafeParseResult<Contribution, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => Contribution$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'Contribution' from JSON`,
+  );
+}
+
+/** @internal */
+export const EntryTransferDistributionType$inboundSchema: z.ZodType<
+  EntryTransferDistributionTypeOpen,
+  z.ZodTypeDef,
+  unknown
+> = z
+  .union([
+    z.nativeEnum(EntryTransferDistributionType),
+    z.string().transform(catchUnrecognizedEnum),
+  ]);
+
+/** @internal */
+export const EntryTransferDistributionType$outboundSchema: z.ZodType<
+  EntryTransferDistributionTypeOpen,
+  z.ZodTypeDef,
+  EntryTransferDistributionTypeOpen
+> = z.union([
+  z.nativeEnum(EntryTransferDistributionType),
+  z.string().and(z.custom<Unrecognized<string>>()),
+]);
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryTransferDistributionType$ {
+  /** @deprecated use `EntryTransferDistributionType$inboundSchema` instead. */
+  export const inboundSchema = EntryTransferDistributionType$inboundSchema;
+  /** @deprecated use `EntryTransferDistributionType$outboundSchema` instead. */
+  export const outboundSchema = EntryTransferDistributionType$outboundSchema;
+}
+
+/** @internal */
+export const EntryExcessRemoval$inboundSchema: z.ZodType<
+  EntryExcessRemoval,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  contribution_tax_year: z.number().int().optional(),
+  year_contribution_deposited: z.number().int().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "contribution_tax_year": "contributionTaxYear",
+    "year_contribution_deposited": "yearContributionDeposited",
+  });
+});
+
+/** @internal */
+export type EntryExcessRemoval$Outbound = {
+  contribution_tax_year?: number | undefined;
+  year_contribution_deposited?: number | undefined;
+};
+
+/** @internal */
+export const EntryExcessRemoval$outboundSchema: z.ZodType<
+  EntryExcessRemoval$Outbound,
+  z.ZodTypeDef,
+  EntryExcessRemoval
+> = z.object({
+  contributionTaxYear: z.number().int().optional(),
+  yearContributionDeposited: z.number().int().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    contributionTaxYear: "contribution_tax_year",
+    yearContributionDeposited: "year_contribution_deposited",
+  });
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace EntryExcessRemoval$ {
+  /** @deprecated use `EntryExcessRemoval$inboundSchema` instead. */
+  export const inboundSchema = EntryExcessRemoval$inboundSchema;
+  /** @deprecated use `EntryExcessRemoval$outboundSchema` instead. */
+  export const outboundSchema = EntryExcessRemoval$outboundSchema;
+  /** @deprecated use `EntryExcessRemoval$Outbound` instead. */
+  export type Outbound = EntryExcessRemoval$Outbound;
+}
+
+export function entryExcessRemovalToJSON(
+  entryExcessRemoval: EntryExcessRemoval,
+): string {
+  return JSON.stringify(
+    EntryExcessRemoval$outboundSchema.parse(entryExcessRemoval),
+  );
+}
+
+export function entryExcessRemovalFromJSON(
+  jsonString: string,
+): SafeParseResult<EntryExcessRemoval, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => EntryExcessRemoval$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'EntryExcessRemoval' from JSON`,
+  );
+}
+
+/** @internal */
+export const Distribution$inboundSchema: z.ZodType<
+  Distribution,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  destination_account_number: z.string().optional(),
+  distribution_type: EntryTransferDistributionType$inboundSchema.optional(),
+  distribution_year: z.number().int().optional(),
+  excess_removal: z.nullable(z.lazy(() => EntryExcessRemoval$inboundSchema))
+    .optional(),
+  total_distribution: z.boolean().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "destination_account_number": "destinationAccountNumber",
+    "distribution_type": "distributionType",
+    "distribution_year": "distributionYear",
+    "excess_removal": "excessRemoval",
+    "total_distribution": "totalDistribution",
+  });
+});
+
+/** @internal */
+export type Distribution$Outbound = {
+  destination_account_number?: string | undefined;
+  distribution_type?: string | undefined;
+  distribution_year?: number | undefined;
+  excess_removal?: EntryExcessRemoval$Outbound | null | undefined;
+  total_distribution?: boolean | undefined;
+};
+
+/** @internal */
+export const Distribution$outboundSchema: z.ZodType<
+  Distribution$Outbound,
+  z.ZodTypeDef,
+  Distribution
+> = z.object({
+  destinationAccountNumber: z.string().optional(),
+  distributionType: EntryTransferDistributionType$outboundSchema.optional(),
+  distributionYear: z.number().int().optional(),
+  excessRemoval: z.nullable(z.lazy(() => EntryExcessRemoval$outboundSchema))
+    .optional(),
+  totalDistribution: z.boolean().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    destinationAccountNumber: "destination_account_number",
+    distributionType: "distribution_type",
+    distributionYear: "distribution_year",
+    excessRemoval: "excess_removal",
+    totalDistribution: "total_distribution",
+  });
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace Distribution$ {
+  /** @deprecated use `Distribution$inboundSchema` instead. */
+  export const inboundSchema = Distribution$inboundSchema;
+  /** @deprecated use `Distribution$outboundSchema` instead. */
+  export const outboundSchema = Distribution$outboundSchema;
+  /** @deprecated use `Distribution$Outbound` instead. */
+  export type Outbound = Distribution$Outbound;
+}
+
+export function distributionToJSON(distribution: Distribution): string {
+  return JSON.stringify(Distribution$outboundSchema.parse(distribution));
+}
+
+export function distributionFromJSON(
+  jsonString: string,
+): SafeParseResult<Distribution, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => Distribution$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'Distribution' from JSON`,
+  );
+}
+
+/** @internal */
 export const EntryTransferFairMarketValue$inboundSchema: z.ZodType<
   EntryTransferFairMarketValue,
   z.ZodTypeDef,
@@ -18562,19 +19780,25 @@ export const EntryTransfer$inboundSchema: z.ZodType<
 > = z.object({
   additional_instructions: z.string().optional(),
   client_brokerage: z.string().optional(),
+  contribution: z.nullable(z.lazy(() => Contribution$inboundSchema)).optional(),
+  destination_account_number: z.string().optional(),
+  distribution: z.nullable(z.lazy(() => Distribution$inboundSchema)).optional(),
   fair_market_value: z.nullable(
     z.lazy(() => EntryTransferFairMarketValue$inboundSchema),
   ).optional(),
   fair_market_value_date: z.nullable(
     z.lazy(() => EntryFairMarketValueDate$inboundSchema),
   ).optional(),
+  originating_account_number: z.string().optional(),
   transfer_type: EntryTransferType$inboundSchema.optional(),
 }).transform((v) => {
   return remap$(v, {
     "additional_instructions": "additionalInstructions",
     "client_brokerage": "clientBrokerage",
+    "destination_account_number": "destinationAccountNumber",
     "fair_market_value": "fairMarketValue",
     "fair_market_value_date": "fairMarketValueDate",
+    "originating_account_number": "originatingAccountNumber",
     "transfer_type": "transferType",
   });
 });
@@ -18583,8 +19807,12 @@ export const EntryTransfer$inboundSchema: z.ZodType<
 export type EntryTransfer$Outbound = {
   additional_instructions?: string | undefined;
   client_brokerage?: string | undefined;
+  contribution?: Contribution$Outbound | null | undefined;
+  destination_account_number?: string | undefined;
+  distribution?: Distribution$Outbound | null | undefined;
   fair_market_value?: EntryTransferFairMarketValue$Outbound | null | undefined;
   fair_market_value_date?: EntryFairMarketValueDate$Outbound | null | undefined;
+  originating_account_number?: string | undefined;
   transfer_type?: string | undefined;
 };
 
@@ -18596,19 +19824,27 @@ export const EntryTransfer$outboundSchema: z.ZodType<
 > = z.object({
   additionalInstructions: z.string().optional(),
   clientBrokerage: z.string().optional(),
+  contribution: z.nullable(z.lazy(() => Contribution$outboundSchema))
+    .optional(),
+  destinationAccountNumber: z.string().optional(),
+  distribution: z.nullable(z.lazy(() => Distribution$outboundSchema))
+    .optional(),
   fairMarketValue: z.nullable(
     z.lazy(() => EntryTransferFairMarketValue$outboundSchema),
   ).optional(),
   fairMarketValueDate: z.nullable(
     z.lazy(() => EntryFairMarketValueDate$outboundSchema),
   ).optional(),
+  originatingAccountNumber: z.string().optional(),
   transferType: EntryTransferType$outboundSchema.optional(),
 }).transform((v) => {
   return remap$(v, {
     additionalInstructions: "additional_instructions",
     clientBrokerage: "client_brokerage",
+    destinationAccountNumber: "destination_account_number",
     fairMarketValue: "fair_market_value",
     fairMarketValueDate: "fair_market_value_date",
+    originatingAccountNumber: "originating_account_number",
     transferType: "transfer_type",
   });
 });
@@ -19116,6 +20352,69 @@ export namespace EntryDistributionType$ {
 }
 
 /** @internal */
+export const ExcessRemoval$inboundSchema: z.ZodType<
+  ExcessRemoval,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  contribution_tax_year: z.number().int().optional(),
+  year_contribution_deposited: z.number().int().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "contribution_tax_year": "contributionTaxYear",
+    "year_contribution_deposited": "yearContributionDeposited",
+  });
+});
+
+/** @internal */
+export type ExcessRemoval$Outbound = {
+  contribution_tax_year?: number | undefined;
+  year_contribution_deposited?: number | undefined;
+};
+
+/** @internal */
+export const ExcessRemoval$outboundSchema: z.ZodType<
+  ExcessRemoval$Outbound,
+  z.ZodTypeDef,
+  ExcessRemoval
+> = z.object({
+  contributionTaxYear: z.number().int().optional(),
+  yearContributionDeposited: z.number().int().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    contributionTaxYear: "contribution_tax_year",
+    yearContributionDeposited: "year_contribution_deposited",
+  });
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace ExcessRemoval$ {
+  /** @deprecated use `ExcessRemoval$inboundSchema` instead. */
+  export const inboundSchema = ExcessRemoval$inboundSchema;
+  /** @deprecated use `ExcessRemoval$outboundSchema` instead. */
+  export const outboundSchema = ExcessRemoval$outboundSchema;
+  /** @deprecated use `ExcessRemoval$Outbound` instead. */
+  export type Outbound = ExcessRemoval$Outbound;
+}
+
+export function excessRemovalToJSON(excessRemoval: ExcessRemoval): string {
+  return JSON.stringify(ExcessRemoval$outboundSchema.parse(excessRemoval));
+}
+
+export function excessRemovalFromJSON(
+  jsonString: string,
+): SafeParseResult<ExcessRemoval, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => ExcessRemoval$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'ExcessRemoval' from JSON`,
+  );
+}
+
+/** @internal */
 export const RetirementType$inboundSchema: z.ZodType<
   RetirementTypeOpen,
   z.ZodTypeDef,
@@ -19191,6 +20490,8 @@ export const Withdrawal$inboundSchema: z.ZodType<
   destination_institution: z.string().optional(),
   distribution_type: EntryDistributionType$inboundSchema.optional(),
   distribution_year: z.number().int().optional(),
+  excess_removal: z.nullable(z.lazy(() => ExcessRemoval$inboundSchema))
+    .optional(),
   fed_reference_number: z.string().optional(),
   originating_institution: z.string().optional(),
   periodic: z.boolean().optional(),
@@ -19205,6 +20506,7 @@ export const Withdrawal$inboundSchema: z.ZodType<
     "destination_institution": "destinationInstitution",
     "distribution_type": "distributionType",
     "distribution_year": "distributionYear",
+    "excess_removal": "excessRemoval",
     "fed_reference_number": "fedReferenceNumber",
     "originating_institution": "originatingInstitution",
     "retirement_type": "retirementType",
@@ -19220,6 +20522,7 @@ export type Withdrawal$Outbound = {
   destination_institution?: string | undefined;
   distribution_type?: string | undefined;
   distribution_year?: number | undefined;
+  excess_removal?: ExcessRemoval$Outbound | null | undefined;
   fed_reference_number?: string | undefined;
   originating_institution?: string | undefined;
   periodic?: boolean | undefined;
@@ -19240,6 +20543,8 @@ export const Withdrawal$outboundSchema: z.ZodType<
   destinationInstitution: z.string().optional(),
   distributionType: EntryDistributionType$outboundSchema.optional(),
   distributionYear: z.number().int().optional(),
+  excessRemoval: z.nullable(z.lazy(() => ExcessRemoval$outboundSchema))
+    .optional(),
   fedReferenceNumber: z.string().optional(),
   originatingInstitution: z.string().optional(),
   periodic: z.boolean().optional(),
@@ -19254,6 +20559,7 @@ export const Withdrawal$outboundSchema: z.ZodType<
     destinationInstitution: "destination_institution",
     distributionType: "distribution_type",
     distributionYear: "distribution_year",
+    excessRemoval: "excess_removal",
     fedReferenceNumber: "fed_reference_number",
     originatingInstitution: "originating_institution",
     retirementType: "retirement_type",
@@ -19939,6 +21245,8 @@ export const Entry$inboundSchema: z.ZodType<Entry, z.ZodTypeDef, unknown> = z
     interest_payment: z.nullable(z.lazy(() => InterestPayment$inboundSchema))
       .optional(),
     liquidation: z.nullable(z.lazy(() => Liquidation$inboundSchema)).optional(),
+    mark_to_market: z.nullable(z.lazy(() => MarkToMarket$inboundSchema))
+      .optional(),
     maturity: z.nullable(z.lazy(() => Maturity$inboundSchema)).optional(),
     merger: z.nullable(z.lazy(() => Merger$inboundSchema)).optional(),
     name: z.string().optional(),
@@ -19953,6 +21261,8 @@ export const Entry$inboundSchema: z.ZodType<Entry, z.ZodTypeDef, unknown> = z
     payment_in_kind: z.nullable(z.lazy(() => PaymentInKind$inboundSchema))
       .optional(),
     price: z.nullable(z.lazy(() => EntryPrice$inboundSchema)).optional(),
+    principal_paydown: z.nullable(z.lazy(() => PrincipalPaydown$inboundSchema))
+      .optional(),
     process_date: z.nullable(z.lazy(() => EntryProcessDate$inboundSchema))
       .optional(),
     quantity: z.nullable(z.lazy(() => EntryQuantity$inboundSchema)).optional(),
@@ -19978,6 +21288,9 @@ export const Entry$inboundSchema: z.ZodType<Entry, z.ZodTypeDef, unknown> = z
     sale_of_rights: z.nullable(z.lazy(() => SaleOfRights$inboundSchema))
       .optional(),
     settle_date: z.nullable(z.lazy(() => SettleDate$inboundSchema)).optional(),
+    short_position_adjustment: z.nullable(
+      z.lazy(() => ShortPositionAdjustment$inboundSchema),
+    ).optional(),
     side: EntrySide$inboundSchema.optional(),
     side_modifier: EntrySideModifier$inboundSchema.optional(),
     spin_off: z.nullable(z.lazy(() => SpinOff$inboundSchema)).optional(),
@@ -20023,12 +21336,14 @@ export const Entry$inboundSchema: z.ZodType<Entry, z.ZodTypeDef, unknown> = z
       "event_contract_settlement": "eventContractSettlement",
       "gross_amount": "grossAmount",
       "interest_payment": "interestPayment",
+      "mark_to_market": "markToMarket",
       "name_change": "nameChange",
       "option_adjustment": "optionAdjustment",
       "original_id": "originalId",
       "original_process_date": "originalProcessDate",
       "originating_resource_name": "originatingResourceName",
       "payment_in_kind": "paymentInKind",
+      "principal_paydown": "principalPaydown",
       "process_date": "processDate",
       "redemption_full": "redemptionFull",
       "redemption_partial": "redemptionPartial",
@@ -20039,6 +21354,7 @@ export const Entry$inboundSchema: z.ZodType<Entry, z.ZodTypeDef, unknown> = z
       "rounding_adjustment": "roundingAdjustment",
       "sale_of_rights": "saleOfRights",
       "settle_date": "settleDate",
+      "short_position_adjustment": "shortPositionAdjustment",
       "side_modifier": "sideModifier",
       "spin_off": "spinOff",
       "stock_dividend": "stockDividend",
@@ -20096,6 +21412,7 @@ export type Entry$Outbound = {
   interest?: Interest$Outbound | null | undefined;
   interest_payment?: InterestPayment$Outbound | null | undefined;
   liquidation?: Liquidation$Outbound | null | undefined;
+  mark_to_market?: MarkToMarket$Outbound | null | undefined;
   maturity?: Maturity$Outbound | null | undefined;
   merger?: Merger$Outbound | null | undefined;
   name?: string | undefined;
@@ -20106,6 +21423,7 @@ export type Entry$Outbound = {
   originating_resource_name?: string | undefined;
   payment_in_kind?: PaymentInKind$Outbound | null | undefined;
   price?: EntryPrice$Outbound | null | undefined;
+  principal_paydown?: PrincipalPaydown$Outbound | null | undefined;
   process_date?: EntryProcessDate$Outbound | null | undefined;
   quantity?: EntryQuantity$Outbound | null | undefined;
   receive?: Receive$Outbound | null | undefined;
@@ -20118,6 +21436,10 @@ export type Entry$Outbound = {
   rounding_adjustment?: RoundingAdjustment$Outbound | null | undefined;
   sale_of_rights?: SaleOfRights$Outbound | null | undefined;
   settle_date?: SettleDate$Outbound | null | undefined;
+  short_position_adjustment?:
+    | ShortPositionAdjustment$Outbound
+    | null
+    | undefined;
   side?: string | undefined;
   side_modifier?: string | undefined;
   spin_off?: SpinOff$Outbound | null | undefined;
@@ -20197,6 +21519,8 @@ export const Entry$outboundSchema: z.ZodType<
   interestPayment: z.nullable(z.lazy(() => InterestPayment$outboundSchema))
     .optional(),
   liquidation: z.nullable(z.lazy(() => Liquidation$outboundSchema)).optional(),
+  markToMarket: z.nullable(z.lazy(() => MarkToMarket$outboundSchema))
+    .optional(),
   maturity: z.nullable(z.lazy(() => Maturity$outboundSchema)).optional(),
   merger: z.nullable(z.lazy(() => Merger$outboundSchema)).optional(),
   name: z.string().optional(),
@@ -20211,6 +21535,8 @@ export const Entry$outboundSchema: z.ZodType<
   paymentInKind: z.nullable(z.lazy(() => PaymentInKind$outboundSchema))
     .optional(),
   price: z.nullable(z.lazy(() => EntryPrice$outboundSchema)).optional(),
+  principalPaydown: z.nullable(z.lazy(() => PrincipalPaydown$outboundSchema))
+    .optional(),
   processDate: z.nullable(z.lazy(() => EntryProcessDate$outboundSchema))
     .optional(),
   quantity: z.nullable(z.lazy(() => EntryQuantity$outboundSchema)).optional(),
@@ -20234,6 +21560,9 @@ export const Entry$outboundSchema: z.ZodType<
   saleOfRights: z.nullable(z.lazy(() => SaleOfRights$outboundSchema))
     .optional(),
   settleDate: z.nullable(z.lazy(() => SettleDate$outboundSchema)).optional(),
+  shortPositionAdjustment: z.nullable(
+    z.lazy(() => ShortPositionAdjustment$outboundSchema),
+  ).optional(),
   side: EntrySide$outboundSchema.optional(),
   sideModifier: EntrySideModifier$outboundSchema.optional(),
   spinOff: z.nullable(z.lazy(() => SpinOff$outboundSchema)).optional(),
@@ -20278,12 +21607,14 @@ export const Entry$outboundSchema: z.ZodType<
     eventContractSettlement: "event_contract_settlement",
     grossAmount: "gross_amount",
     interestPayment: "interest_payment",
+    markToMarket: "mark_to_market",
     nameChange: "name_change",
     optionAdjustment: "option_adjustment",
     originalId: "original_id",
     originalProcessDate: "original_process_date",
     originatingResourceName: "originating_resource_name",
     paymentInKind: "payment_in_kind",
+    principalPaydown: "principal_paydown",
     processDate: "process_date",
     redemptionFull: "redemption_full",
     redemptionPartial: "redemption_partial",
@@ -20294,6 +21625,7 @@ export const Entry$outboundSchema: z.ZodType<
     roundingAdjustment: "rounding_adjustment",
     saleOfRights: "sale_of_rights",
     settleDate: "settle_date",
+    shortPositionAdjustment: "short_position_adjustment",
     sideModifier: "side_modifier",
     spinOff: "spin_off",
     stockDividend: "stock_dividend",

@@ -25,6 +25,12 @@ import {
   EmploymentUpdate$outboundSchema,
 } from "./employmentupdate.js";
 import {
+  FinancialSourceUpdate,
+  FinancialSourceUpdate$inboundSchema,
+  FinancialSourceUpdate$Outbound,
+  FinancialSourceUpdate$outboundSchema,
+} from "./financialsourceupdate.js";
+import {
   ForeignIdentificationUpdate,
   ForeignIdentificationUpdate$inboundSchema,
   ForeignIdentificationUpdate$Outbound,
@@ -251,11 +257,15 @@ export type LegalNaturalPersonUpdate = {
    */
   politicallyExposedOrganization?: string | undefined;
   /**
+   * Describes the origins of the person's accumulated assets for KYC purposes; Each entry names one source category with an optional elaboration; For foreign persons, `natural_person_fdd` also captures this as free text
+   */
+  sourcesOfWealth?: Array<FinancialSourceUpdate> | undefined;
+  /**
    * Boolean indicator whether the LNP is subject to backup withholding. By default, this is set to `false`.
    */
   subjectToBackupWithholding?: boolean | undefined;
   /**
-   * The full U.S. tax ID for a related person; Must be provided with `ITIN` or `SSN` tax ID type
+   * The full U.S. tax ID for a related person; Must be provided with `ITIN` or `SSN` tax ID type; Required when `tax_profile.irs_form_type` is `W_9`, otherwise optional; Input only - this field is omitted from all responses; reads return `tax_id_last_four` instead.
    */
   taxId?: string | undefined;
   /**
@@ -403,6 +413,7 @@ export const LegalNaturalPersonUpdate$inboundSchema: z.ZodType<
   personal_address: PostalAddressUpdate$inboundSchema.optional(),
   politically_exposed_immediate_family_names: z.array(z.string()).optional(),
   politically_exposed_organization: z.string().optional(),
+  sources_of_wealth: z.array(FinancialSourceUpdate$inboundSchema).optional(),
   subject_to_backup_withholding: z.boolean().optional(),
   tax_id: z.string().optional(),
   tax_id_type: LegalNaturalPersonUpdateTaxIdType$inboundSchema.optional(),
@@ -435,6 +446,7 @@ export const LegalNaturalPersonUpdate$inboundSchema: z.ZodType<
     "politically_exposed_immediate_family_names":
       "politicallyExposedImmediateFamilyNames",
     "politically_exposed_organization": "politicallyExposedOrganization",
+    "sources_of_wealth": "sourcesOfWealth",
     "subject_to_backup_withholding": "subjectToBackupWithholding",
     "tax_id": "taxId",
     "tax_id_type": "taxIdType",
@@ -473,6 +485,7 @@ export type LegalNaturalPersonUpdate$Outbound = {
   personal_address?: PostalAddressUpdate$Outbound | undefined;
   politically_exposed_immediate_family_names?: Array<string> | undefined;
   politically_exposed_organization?: string | undefined;
+  sources_of_wealth?: Array<FinancialSourceUpdate$Outbound> | undefined;
   subject_to_backup_withholding?: boolean | undefined;
   tax_id?: string | undefined;
   tax_id_type?: string | undefined;
@@ -514,6 +527,7 @@ export const LegalNaturalPersonUpdate$outboundSchema: z.ZodType<
   personalAddress: PostalAddressUpdate$outboundSchema.optional(),
   politicallyExposedImmediateFamilyNames: z.array(z.string()).optional(),
   politicallyExposedOrganization: z.string().optional(),
+  sourcesOfWealth: z.array(FinancialSourceUpdate$outboundSchema).optional(),
   subjectToBackupWithholding: z.boolean().optional(),
   taxId: z.string().optional(),
   taxIdType: LegalNaturalPersonUpdateTaxIdType$outboundSchema.optional(),
@@ -546,6 +560,7 @@ export const LegalNaturalPersonUpdate$outboundSchema: z.ZodType<
     politicallyExposedImmediateFamilyNames:
       "politically_exposed_immediate_family_names",
     politicallyExposedOrganization: "politically_exposed_organization",
+    sourcesOfWealth: "sources_of_wealth",
     subjectToBackupWithholding: "subject_to_backup_withholding",
     taxId: "tax_id",
     taxIdType: "tax_id_type",

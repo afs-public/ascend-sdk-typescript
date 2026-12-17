@@ -135,6 +135,7 @@ export enum DocumentType {
   OptionsAgreement = "OPTIONS_AGREEMENT",
   StateWaiverForm = "STATE_WAIVER_FORM",
   AltsSubscriptionAgreement = "ALTS_SUBSCRIPTION_AGREEMENT",
+  ChangeOfBeneficiaryDesignationForm = "CHANGE_OF_BENEFICIARY_DESIGNATION_FORM",
 }
 /**
  * Describes the contents of a document and how it is used; Required for all account documents

@@ -19,4 +19,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `PennyPilotIndicatorUnspecified`  | PENNY_PILOT_INDICATOR_UNSPECIFIED |
 | `PennyPilot`                      | PENNY_PILOT                       |
 | `NonPennyPilot`                   | NON_PENNY_PILOT                   |
+| `PennyAllPrices`                  | PENNY_ALL_PRICES                  |
 | -                                 | `Unrecognized<string>`            |

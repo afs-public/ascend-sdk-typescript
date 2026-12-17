@@ -20,7 +20,6 @@ export enum AlternativeInvestmentDocumentType {
   TypeUnspecified = "TYPE_UNSPECIFIED",
   OfferingDocument = "OFFERING_DOCUMENT",
   SubscriptionAgreement = "SUBSCRIPTION_AGREEMENT",
-  K1 = "K1",
   RiskFactors = "RISK_FACTORS",
   KeyTerms = "KEY_TERMS",
 }

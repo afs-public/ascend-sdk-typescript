@@ -7,8 +7,7 @@ IRS form type.
 ```typescript
 import { LegalNaturalPersonIrsFormType } from "@apexfintechsolutions/ascend-sdk/models/components";
 
-let value: LegalNaturalPersonIrsFormType =
-  LegalNaturalPersonIrsFormType.IrsFormTypeUnspecified;
+let value: LegalNaturalPersonIrsFormType = LegalNaturalPersonIrsFormType.W8Ben;
 ```
 
 ## Values

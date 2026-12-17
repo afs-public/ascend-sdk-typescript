@@ -13,7 +13,9 @@ export class AlternativeInvestments extends ClientSDK {
    * List Alternative Investment Assets
    *
    * @remarks
-   * Retrieves a list of available alternative investment assets and their details.  Replace `{asset_id}` in the endpoint path with a dash to act as a wild card.  Ex:`/trading/v1/assets/-/alternativeInvestments`
+   * Retrieves a list of available alternative investment assets and their details. Replace `{asset_id}` in the endpoint path with a dash to act as a wild card.
+   *
+   *  Ex:`/trading/v1/assets/-/alternativeInvestments`
    */
   async listAlternativeInvestments(
     assetId: string,

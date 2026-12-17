@@ -23,7 +23,7 @@ export type ListAlternativeInvestmentsResponse = {
    */
   alternativeInvestments?: Array<AlternativeInvestment> | undefined;
   /**
-   * A token that can be sent as the `page_token` query param value to retrieve the next page, when pagination is needed.  If this field is omitted, there are no subsequent pages.
+   * A token that can be sent as the `page_token` query param value to retrieve the next page, when pagination is needed. If this field is omitted, there are no subsequent pages.
    */
   nextPageToken?: string | undefined;
 };

@@ -1,6 +1,6 @@
 # EntryQuantity
 
-The quantity of shares bought, sold, or moved. For entries/ activities involving Fixed Income assets, quantity is expressed as par value Required for trades and memos, optional for movements.
+The quantity of shares bought, sold, or moved. For entries/ activities involving Fixed Income assets, quantity is expressed as par valueRequired for trades and memos, optional for movements.
 
 ## Example Usage
 

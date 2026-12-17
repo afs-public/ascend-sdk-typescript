@@ -27,3 +27,4 @@ let value: Mechanism = Mechanism.Ach;
 | `Tpj`                  | TPJ                    |
 | `Wire`                 | WIRE                   |
 | `ExternalAch`          | EXTERNAL_ACH           |
+| `HoldingsGroup`        | HOLDINGS_GROUP         |

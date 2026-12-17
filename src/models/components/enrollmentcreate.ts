@@ -67,6 +67,12 @@ import {
   FuturesEnrollmentMetadataCreate$outboundSchema,
 } from "./futuresenrollmentmetadatacreate.js";
 import {
+  HoldingsGroupEnrollmentMetadataCreate,
+  HoldingsGroupEnrollmentMetadataCreate$inboundSchema,
+  HoldingsGroupEnrollmentMetadataCreate$Outbound,
+  HoldingsGroupEnrollmentMetadataCreate$outboundSchema,
+} from "./holdingsgroupenrollmentmetadatacreate.js";
+import {
   IndividualEnrollmentMetadataCreate,
   IndividualEnrollmentMetadataCreate$inboundSchema,
   IndividualEnrollmentMetadataCreate$Outbound,
@@ -228,6 +234,7 @@ export enum EnrollmentCreateType {
   RegistrationFutures = "REGISTRATION_FUTURES",
   EventContractsKalshi = "EVENT_CONTRACTS_KALSHI",
   RegistrationCustodialIraRoth = "REGISTRATION_CUSTODIAL_IRA_ROTH",
+  RegistrationHoldingsGroup = "REGISTRATION_HOLDINGS_GROUP",
 }
 /**
  * Describes the name of the enrollment; Expressed as an enum
@@ -288,6 +295,12 @@ export type EnrollmentCreate = {
    * Enrollment metadata for the FUTURES enrollment type
    */
   futuresEnrollmentMetadata?: FuturesEnrollmentMetadataCreate | undefined;
+  /**
+   * Enrollment metadata for the REGISTRATION_HOLDINGS_GROUP enrollment type. Contains tax withholding information required for international holdings groups.
+   */
+  holdingsGroupEnrollmentMetadata?:
+    | HoldingsGroupEnrollmentMetadataCreate
+    | undefined;
   /**
    * Enrollment metadata for Individual accounts enrollment type
    */
@@ -367,9 +380,9 @@ export type EnrollmentCreate = {
     | PartnershipEnrollmentMetadataCreate
     | undefined;
   /**
-   * The ULID is associated with the approver of a given enrollment. The approver you create will contain the CRD Number issued to the person by FINRA. As an RIA, you should use the ULID associated with Apex's approver.
+   * The ULID is associated with the approver of a given enrollment. The approver you create will contain the CRD Number issued to the person by FINRA. As an RIA, you should use the ULID associated with Apex's approver. Required unless broker-dealer account review is enabled for your correspondent. In that case this field must not be sent and fails with INVALID_ARGUMENT; the approver is recorded on the review decision (DecideReview) instead.
    */
-  principalApproverId: string;
+  principalApproverId?: string | undefined;
   /**
    * Enrollment metadata for the SOLE_PROPRIETORSHIP enrollment type
    */
@@ -481,6 +494,8 @@ export const EnrollmentCreate$inboundSchema: z.ZodType<
     .optional(),
   futures_enrollment_metadata: FuturesEnrollmentMetadataCreate$inboundSchema
     .optional(),
+  holdings_group_enrollment_metadata:
+    HoldingsGroupEnrollmentMetadataCreate$inboundSchema.optional(),
   individual_enrollment_metadata:
     IndividualEnrollmentMetadataCreate$inboundSchema.optional(),
   ira_beneficiary_enrollment_metadata:
@@ -511,7 +526,7 @@ export const EnrollmentCreate$inboundSchema: z.ZodType<
     OrdersOptionsTradingEnrollmentMetadataCreate$inboundSchema.optional(),
   partnership_enrollment_metadata:
     PartnershipEnrollmentMetadataCreate$inboundSchema.optional(),
-  principal_approver_id: z.string(),
+  principal_approver_id: z.string().optional(),
   sole_proprietorship_enrollment_metadata:
     SoleProprietorshipEnrollmentMetadataCreate$inboundSchema.optional(),
   trust_enrollment_metadata: TrustEnrollmentMetadataCreate$inboundSchema
@@ -534,6 +549,7 @@ export const EnrollmentCreate$inboundSchema: z.ZodType<
       "foreignJointAccountEnrollmentMetadata",
     "fpsl_enrollment_metadata": "fpslEnrollmentMetadata",
     "futures_enrollment_metadata": "futuresEnrollmentMetadata",
+    "holdings_group_enrollment_metadata": "holdingsGroupEnrollmentMetadata",
     "individual_enrollment_metadata": "individualEnrollmentMetadata",
     "ira_beneficiary_enrollment_metadata": "iraBeneficiaryEnrollmentMetadata",
     "ira_rollover_enrollment_metadata": "iraRolloverEnrollmentMetadata",
@@ -591,6 +607,9 @@ export type EnrollmentCreate$Outbound = {
   futures_enrollment_metadata?:
     | FuturesEnrollmentMetadataCreate$Outbound
     | undefined;
+  holdings_group_enrollment_metadata?:
+    | HoldingsGroupEnrollmentMetadataCreate$Outbound
+    | undefined;
   individual_enrollment_metadata?:
     | IndividualEnrollmentMetadataCreate$Outbound
     | undefined;
@@ -634,7 +653,7 @@ export type EnrollmentCreate$Outbound = {
   partnership_enrollment_metadata?:
     | PartnershipEnrollmentMetadataCreate$Outbound
     | undefined;
-  principal_approver_id: string;
+  principal_approver_id?: string | undefined;
   sole_proprietorship_enrollment_metadata?:
     | SoleProprietorshipEnrollmentMetadataCreate$Outbound
     | undefined;
@@ -672,6 +691,8 @@ export const EnrollmentCreate$outboundSchema: z.ZodType<
     .optional(),
   futuresEnrollmentMetadata: FuturesEnrollmentMetadataCreate$outboundSchema
     .optional(),
+  holdingsGroupEnrollmentMetadata:
+    HoldingsGroupEnrollmentMetadataCreate$outboundSchema.optional(),
   individualEnrollmentMetadata:
     IndividualEnrollmentMetadataCreate$outboundSchema.optional(),
   iraBeneficiaryEnrollmentMetadata:
@@ -702,7 +723,7 @@ export const EnrollmentCreate$outboundSchema: z.ZodType<
     OrdersOptionsTradingEnrollmentMetadataCreate$outboundSchema.optional(),
   partnershipEnrollmentMetadata:
     PartnershipEnrollmentMetadataCreate$outboundSchema.optional(),
-  principalApproverId: z.string(),
+  principalApproverId: z.string().optional(),
   soleProprietorshipEnrollmentMetadata:
     SoleProprietorshipEnrollmentMetadataCreate$outboundSchema.optional(),
   trustEnrollmentMetadata: TrustEnrollmentMetadataCreate$outboundSchema
@@ -725,6 +746,7 @@ export const EnrollmentCreate$outboundSchema: z.ZodType<
       "foreign_joint_account_enrollment_metadata",
     fpslEnrollmentMetadata: "fpsl_enrollment_metadata",
     futuresEnrollmentMetadata: "futures_enrollment_metadata",
+    holdingsGroupEnrollmentMetadata: "holdings_group_enrollment_metadata",
     individualEnrollmentMetadata: "individual_enrollment_metadata",
     iraBeneficiaryEnrollmentMetadata: "ira_beneficiary_enrollment_metadata",
     iraRolloverEnrollmentMetadata: "ira_rollover_enrollment_metadata",

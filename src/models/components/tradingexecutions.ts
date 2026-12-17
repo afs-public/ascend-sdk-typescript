@@ -25,7 +25,7 @@ export type AccruedInterestAmount = {
 };
 
 /**
- * The net currency amount exchanged in this transaction, in the order currency. Will only be present for orders of Fixed Income assets.
+ * The markup or markdown gross credit on this execution, in the order currency. Will only be present for orders of Fixed Income assets.
  */
 export type GrossCreditAmount = {
   /**
@@ -86,7 +86,7 @@ export type TradingExecutions = {
    */
   executionId?: string | undefined;
   /**
-   * The net currency amount exchanged in this transaction, in the order currency. Will only be present for orders of Fixed Income assets.
+   * The markup or markdown gross credit on this execution, in the order currency. Will only be present for orders of Fixed Income assets.
    */
   grossCreditAmount?: GrossCreditAmount | null | undefined;
   /**

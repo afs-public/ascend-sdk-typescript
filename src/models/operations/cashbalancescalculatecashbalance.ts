@@ -26,6 +26,7 @@ export enum Mechanism {
   Tpj = "TPJ",
   Wire = "WIRE",
   ExternalAch = "EXTERNAL_ACH",
+  HoldingsGroup = "HOLDINGS_GROUP",
 }
 
 export type CashBalancesCalculateCashBalanceRequest = {

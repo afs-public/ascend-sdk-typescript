@@ -1124,6 +1124,28 @@ export type FuturesEnrollmentMetadata = {
 };
 
 /**
+ * Metadata for the REGISTRATION_HOLDINGS_GROUP enrollment type
+ */
+export type HoldingsGroupEnrollmentMetadata = {
+  /**
+   * The country of residence of the account holder for tax purposes. ISO 3166-1 alpha-2 format.
+   */
+  legalTaxRegionCode?: string | undefined;
+  /**
+   * Indicates whether the investor is claiming treaty benefits for reduced tax withholding rates.
+   */
+  treatyBenefitsRequested?: boolean | undefined;
+  /**
+   * The treaty country to be used for tax withholding calculations. ISO 3166-1 alpha-2 format.
+   */
+  treatyRegionCode?: string | undefined;
+  /**
+   * Indicates whether the account holder has a valid W-8 certification on file for tax treaty purposes.
+   */
+  w8Certified?: boolean | undefined;
+};
+
+/**
  * Option to auto-enroll in Dividend Reinvestment; defaults to DIVIDEND_REINVESTMENT_ENROLL
  */
 export enum EnrollmentIndividualEnrollmentMetadataDividendReinvestmentPlan {
@@ -2193,6 +2215,7 @@ export enum EnrollmentOperatingPurpose {
   Settlement = "SETTLEMENT",
   TransferLocation = "TRANSFER_LOCATION",
   ControlDepository = "CONTROL_DEPOSITORY",
+  AveragePrice = "AVERAGE_PRICE",
 }
 /**
  * The purpose of the operating account.
@@ -2305,7 +2328,7 @@ export type OperatingEnrollmentMetadata = {
    */
   operatingPurpose?: EnrollmentOperatingPurposeOpen | undefined;
   /**
-   * Indicates whether the depository is foreign (true) or domestic (false). Used for CONTROL_DEPOSITORY operating purpose to determine FINRA COA code.
+   * Indicates whether the depository or settlement entity is foreign (true) or domestic (false). Used for CONTROL_DEPOSITORY, SAFEKEEPING_BOOK_ENTITY_DOMESTIC, and SETTLEMENT operating purposes to determine FINRA COA code. For firm SETTLEMENT accounts, when firm-coa-derivation-phase1 is enabled, true selects FINRA COA 57 (foreign); false, including an omitted value, selects FINRA COA 56 (domestic).
    */
   representsForeignEntity?: boolean | undefined;
   /**
@@ -2936,6 +2959,7 @@ export enum EnrollmentType1 {
   RegistrationFutures = "REGISTRATION_FUTURES",
   EventContractsKalshi = "EVENT_CONTRACTS_KALSHI",
   RegistrationCustodialIraRoth = "REGISTRATION_CUSTODIAL_IRA_ROTH",
+  RegistrationHoldingsGroup = "REGISTRATION_HOLDINGS_GROUP",
 }
 /**
  * Describes the name of the enrollment; Expressed as an enum
@@ -3023,6 +3047,13 @@ export type Enrollment = {
    * Metadata for the REGISTRATION_FUTURES enrollment type
    */
   futuresEnrollmentMetadata?: FuturesEnrollmentMetadata | null | undefined;
+  /**
+   * Metadata for the REGISTRATION_HOLDINGS_GROUP enrollment type
+   */
+  holdingsGroupEnrollmentMetadata?:
+    | HoldingsGroupEnrollmentMetadata
+    | null
+    | undefined;
   /**
    * Metadata for the REGISTRATION_INDIVIDUAL enrollment type
    */
@@ -3118,7 +3149,7 @@ export type Enrollment = {
     | null
     | undefined;
   /**
-   * The ULID is associated with the approver of a given enrollment. The approver you create will contain the CRD Number issued to the person by FINRA. As an RIA, you should use the ULID associated with Apex's approver.
+   * The ULID is associated with the approver of a given enrollment. The approver you create will contain the CRD Number issued to the person by FINRA. As an RIA, you should use the ULID associated with Apex's approver. Required unless broker-dealer account review is enabled for your correspondent. In that case this field must not be sent and fails with INVALID_ARGUMENT; the approver is recorded on the review decision (DecideReview) instead.
    */
   principalApproverId?: string | undefined;
   /**
@@ -7113,6 +7144,85 @@ export function futuresEnrollmentMetadataFromJSON(
     jsonString,
     (x) => FuturesEnrollmentMetadata$inboundSchema.parse(JSON.parse(x)),
     `Failed to parse 'FuturesEnrollmentMetadata' from JSON`,
+  );
+}
+
+/** @internal */
+export const HoldingsGroupEnrollmentMetadata$inboundSchema: z.ZodType<
+  HoldingsGroupEnrollmentMetadata,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  legal_tax_region_code: z.string().optional(),
+  treaty_benefits_requested: z.boolean().optional(),
+  treaty_region_code: z.string().optional(),
+  w8_certified: z.boolean().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "legal_tax_region_code": "legalTaxRegionCode",
+    "treaty_benefits_requested": "treatyBenefitsRequested",
+    "treaty_region_code": "treatyRegionCode",
+    "w8_certified": "w8Certified",
+  });
+});
+
+/** @internal */
+export type HoldingsGroupEnrollmentMetadata$Outbound = {
+  legal_tax_region_code?: string | undefined;
+  treaty_benefits_requested?: boolean | undefined;
+  treaty_region_code?: string | undefined;
+  w8_certified?: boolean | undefined;
+};
+
+/** @internal */
+export const HoldingsGroupEnrollmentMetadata$outboundSchema: z.ZodType<
+  HoldingsGroupEnrollmentMetadata$Outbound,
+  z.ZodTypeDef,
+  HoldingsGroupEnrollmentMetadata
+> = z.object({
+  legalTaxRegionCode: z.string().optional(),
+  treatyBenefitsRequested: z.boolean().optional(),
+  treatyRegionCode: z.string().optional(),
+  w8Certified: z.boolean().optional(),
+}).transform((v) => {
+  return remap$(v, {
+    legalTaxRegionCode: "legal_tax_region_code",
+    treatyBenefitsRequested: "treaty_benefits_requested",
+    treatyRegionCode: "treaty_region_code",
+    w8Certified: "w8_certified",
+  });
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace HoldingsGroupEnrollmentMetadata$ {
+  /** @deprecated use `HoldingsGroupEnrollmentMetadata$inboundSchema` instead. */
+  export const inboundSchema = HoldingsGroupEnrollmentMetadata$inboundSchema;
+  /** @deprecated use `HoldingsGroupEnrollmentMetadata$outboundSchema` instead. */
+  export const outboundSchema = HoldingsGroupEnrollmentMetadata$outboundSchema;
+  /** @deprecated use `HoldingsGroupEnrollmentMetadata$Outbound` instead. */
+  export type Outbound = HoldingsGroupEnrollmentMetadata$Outbound;
+}
+
+export function holdingsGroupEnrollmentMetadataToJSON(
+  holdingsGroupEnrollmentMetadata: HoldingsGroupEnrollmentMetadata,
+): string {
+  return JSON.stringify(
+    HoldingsGroupEnrollmentMetadata$outboundSchema.parse(
+      holdingsGroupEnrollmentMetadata,
+    ),
+  );
+}
+
+export function holdingsGroupEnrollmentMetadataFromJSON(
+  jsonString: string,
+): SafeParseResult<HoldingsGroupEnrollmentMetadata, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => HoldingsGroupEnrollmentMetadata$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'HoldingsGroupEnrollmentMetadata' from JSON`,
   );
 }
 
@@ -12643,6 +12753,9 @@ export const Enrollment$inboundSchema: z.ZodType<
   futures_enrollment_metadata: z.nullable(
     z.lazy(() => FuturesEnrollmentMetadata$inboundSchema),
   ).optional(),
+  holdings_group_enrollment_metadata: z.nullable(
+    z.lazy(() => HoldingsGroupEnrollmentMetadata$inboundSchema),
+  ).optional(),
   individual_enrollment_metadata: z.nullable(
     z.lazy(() => IndividualEnrollmentMetadata$inboundSchema),
   ).optional(),
@@ -12721,6 +12834,7 @@ export const Enrollment$inboundSchema: z.ZodType<
       "foreignJointAccountEnrollmentMetadata",
     "fpsl_enrollment_metadata": "fpslEnrollmentMetadata",
     "futures_enrollment_metadata": "futuresEnrollmentMetadata",
+    "holdings_group_enrollment_metadata": "holdingsGroupEnrollmentMetadata",
     "individual_enrollment_metadata": "individualEnrollmentMetadata",
     "ira_beneficiary_enrollment_metadata": "iraBeneficiaryEnrollmentMetadata",
     "ira_rollover_enrollment_metadata": "iraRolloverEnrollmentMetadata",
@@ -12787,6 +12901,10 @@ export type Enrollment$Outbound = {
   fpsl_enrollment_metadata?: FpslEnrollmentMetadata$Outbound | null | undefined;
   futures_enrollment_metadata?:
     | FuturesEnrollmentMetadata$Outbound
+    | null
+    | undefined;
+  holdings_group_enrollment_metadata?:
+    | HoldingsGroupEnrollmentMetadata$Outbound
     | null
     | undefined;
   individual_enrollment_metadata?:
@@ -12902,6 +13020,9 @@ export const Enrollment$outboundSchema: z.ZodType<
   futuresEnrollmentMetadata: z.nullable(
     z.lazy(() => FuturesEnrollmentMetadata$outboundSchema),
   ).optional(),
+  holdingsGroupEnrollmentMetadata: z.nullable(
+    z.lazy(() => HoldingsGroupEnrollmentMetadata$outboundSchema),
+  ).optional(),
   individualEnrollmentMetadata: z.nullable(
     z.lazy(() => IndividualEnrollmentMetadata$outboundSchema),
   ).optional(),
@@ -12981,6 +13102,7 @@ export const Enrollment$outboundSchema: z.ZodType<
       "foreign_joint_account_enrollment_metadata",
     fpslEnrollmentMetadata: "fpsl_enrollment_metadata",
     futuresEnrollmentMetadata: "futures_enrollment_metadata",
+    holdingsGroupEnrollmentMetadata: "holdings_group_enrollment_metadata",
     individualEnrollmentMetadata: "individual_enrollment_metadata",
     iraBeneficiaryEnrollmentMetadata: "ira_beneficiary_enrollment_metadata",
     iraRolloverEnrollmentMetadata: "ira_rollover_enrollment_metadata",

@@ -211,7 +211,13 @@ export type Position = {
    */
   pendingWithdrawal?: PendingWithdrawal | null | undefined;
   /**
-   * Represents a chronologically-ordered version identifier that enables efficient position state tracking and event ordering. The system guarantees that positions from earlier dates have smaller version numbers than those from later dates
+   * A chronologically-ordered version identifier for a single position, scoped to (account_id, asset_id).
+   *
+   * @remarks
+   *
+   *  Guarantees: - Monotonic per position: for a given account_id and asset_id, position_version  never decreases. It increases across process date and increases within a day as activity is applied to that position. - Safe as a "latest wins" key: when comparing two states for the same  account_id and asset_id, the higher position_version is the newer state.
+   *
+   *  Not guaranteed: - Not comparable across positions. Each (account_id, asset_id) has its own  independent sequence, so a version from one position says nothing about  another — including the asset and cash positions touched by the same  transaction, which are versioned independently.
    */
   positionVersion?: string | undefined;
   /**

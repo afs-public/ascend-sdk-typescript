@@ -51,4 +51,8 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `RedemptionOfWarrants`                  | REDEMPTION_OF_WARRANTS                  |
 | `InterimPayment`                        | INTERIM_PAYMENT                         |
 | `FinalPayment`                          | FINAL_PAYMENT                           |
+| `FullPrerefunding`                      | FULL_PREREFUNDING                       |
+| `PartialPrerefunding`                   | PARTIAL_PREREFUNDING                    |
+| `PartialDefeasance`                     | PARTIAL_DEFEASANCE                      |
+| `SelfTender`                            | SELF_TENDER                             |
 | -                                       | `Unrecognized<string>`                  |

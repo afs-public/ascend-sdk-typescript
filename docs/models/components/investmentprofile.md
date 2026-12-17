@@ -1,6 +1,6 @@
 # InvestmentProfile
 
-The account's goals and customer's financial profile; Used to assess customer fitness and is required by FINRA
+The account's goals and customer's financial profile, used to assess customer fitness and is required by FINRA. Only populated when this information was provided to Apex; if you are the BD, you hold this data yourself and it will not appear here.
 
 ## Example Usage
 

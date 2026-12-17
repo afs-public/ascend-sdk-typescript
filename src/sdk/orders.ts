@@ -7,6 +7,7 @@ import { ordersCreateOrder } from "../funcs/ordersCreateOrder.js";
 import { ordersGetOrder } from "../funcs/ordersGetOrder.js";
 import { ordersListAccountOrders } from "../funcs/ordersListAccountOrders.js";
 import { ordersListCorrespondentOrders } from "../funcs/ordersListCorrespondentOrders.js";
+import { ordersReportRejectedOrder } from "../funcs/ordersReportRejectedOrder.js";
 import { ordersSetExtraReportingData } from "../funcs/ordersSetExtraReportingData.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
 import * as components from "../models/components/index.js";
@@ -122,6 +123,28 @@ export class Orders extends ClientSDK {
       tradingSetExtraReportingDataRequestCreate,
       accountId,
       orderId,
+      options,
+    ));
+  }
+
+  /**
+   * Report Rejected Order
+   *
+   * @remarks
+   * Reports an order that was rejected before an Apex order ID was assigned, so Apex can file a CAT report on the correspondent's behalf.
+   *
+   *  Use this when no Apex order ID exists — either because the order never reached Apex (e.g., connectivity failure) or because Apex rejected it synchronously at the API layer. If the order exists in Apex's system (any status), use SetExtraReportingData instead.
+   */
+  async reportRejectedOrder(
+    reportRejectedOrderRequestCreate:
+      components.ReportRejectedOrderRequestCreate,
+    accountId: string,
+    options?: RequestOptions,
+  ): Promise<operations.OrderServiceReportRejectedOrderResponse> {
+    return unwrapAsync(ordersReportRejectedOrder(
+      this,
+      reportRejectedOrderRequestCreate,
+      accountId,
       options,
     ));
   }

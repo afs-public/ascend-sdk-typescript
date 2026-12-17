@@ -62,4 +62,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `Confirm`                              | CONFIRM                                |
 | `Clearing`                             | CLEARING                               |
 | `PromotionalCreditClawback`            | PROMOTIONAL_CREDIT_CLAWBACK            |
+| `Settlement`                           | SETTLEMENT                             |
 | -                                      | `Unrecognized<string>`                 |

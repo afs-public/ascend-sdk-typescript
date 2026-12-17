@@ -20,7 +20,6 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `TypeUnspecified`       | TYPE_UNSPECIFIED        |
 | `OfferingDocument`      | OFFERING_DOCUMENT       |
 | `SubscriptionAgreement` | SUBSCRIPTION_AGREEMENT  |
-| `K1`                    | K1                      |
 | `RiskFactors`           | RISK_FACTORS            |
 | `KeyTerms`              | KEY_TERMS               |
 | -                       | `Unrecognized<string>`  |

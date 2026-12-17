@@ -22,4 +22,6 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `Bill`                           | BILL                             |
 | `Note`                           | NOTE                             |
 | `Tips`                           | TIPS                             |
+| `GeneralObligation`              | GENERAL_OBLIGATION               |
+| `Revenue`                        | REVENUE                          |
 | -                                | `Unrecognized<string>`           |

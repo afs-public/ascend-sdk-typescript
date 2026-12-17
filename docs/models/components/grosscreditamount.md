@@ -1,6 +1,6 @@
 # GrossCreditAmount
 
-The net currency amount exchanged in this transaction, in the order currency. Will only be present for orders of Fixed Income assets.
+The markup or markdown gross credit on this execution, in the order currency. Will only be present for orders of Fixed Income assets.
 
 ## Example Usage
 

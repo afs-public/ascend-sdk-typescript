@@ -30,7 +30,7 @@ export type CurrentPrice = {
 };
 
 /**
- * The issuer’s mailing address.
+ * The issuer’s mailing address. Only address_lines, locality (city), administrative_area (state), and postal_code are populated; other PostalAddress fields are not set.
  */
 export type AlternativeInvestmentMailingAddress = {
   /**
@@ -98,7 +98,7 @@ export type AlternativeInvestmentMailingAddress = {
 };
 
 /**
- * The issuer’s physical address.
+ * The issuer’s physical address. Only address_lines, locality (city), administrative_area (state), and postal_code are populated; other PostalAddress fields are not set.
  */
 export type PhysicalAddress = {
   /**
@@ -224,7 +224,7 @@ export type Issuer = {
    */
   incorporatedRegionCode?: string | undefined;
   /**
-   * The issuer’s mailing address.
+   * The issuer’s mailing address. Only address_lines, locality (city), administrative_area (state), and postal_code are populated; other PostalAddress fields are not set.
    */
   mailingAddress?: AlternativeInvestmentMailingAddress | null | undefined;
   /**
@@ -236,7 +236,7 @@ export type Issuer = {
    */
   phoneNumbers?: Array<PhoneNumber> | undefined;
   /**
-   * The issuer’s physical address.
+   * The issuer’s physical address. Only address_lines, locality (city), administrative_area (state), and postal_code are populated; other PostalAddress fields are not set.
    */
   physicalAddress?: PhysicalAddress | null | undefined;
   /**
@@ -284,7 +284,7 @@ export type PerShareFeeAmount = {
 };
 
 /**
- * Indicates the current state of the asset record.  The record state identifies which record types the asset allows.
+ * Indicates the current state of the asset record. The record state identifies which record types the asset allows.
  */
 export enum RecordState {
   RecordStateUnspecified = "RECORD_STATE_UNSPECIFIED",
@@ -293,7 +293,7 @@ export enum RecordState {
   Inactive = "INACTIVE",
 }
 /**
- * Indicates the current state of the asset record.  The record state identifies which record types the asset allows.
+ * Indicates the current state of the asset record. The record state identifies which record types the asset allows.
  */
 export type RecordStateOpen = OpenEnum<typeof RecordState>;
 
@@ -350,6 +350,7 @@ export enum Strategy {
   CommodityTrading = "COMMODITY_TRADING",
   CtaManagedFutures = "CTA_MANAGED_FUTURES",
   Other = "OTHER",
+  DistressedSecurities = "DISTRESSED_SECURITIES",
 }
 /**
  * The asset’s strategy as specified by the issuer.
@@ -452,7 +453,11 @@ export type AlternativeInvestment = {
    */
   assetId?: string | undefined;
   /**
-   * Indicates whether the asset allows cash distributions.   If `TRUE` the alternative order request can specify `CASH` as the `distribution type`.
+   * Indicates whether the asset allows cash distributions.
+   *
+   * @remarks
+   *
+   *  If `TRUE` the alternative order request can specify `CASH` as the `distribution type`.
    */
   cashDistributionAllowed?: boolean | undefined;
   /**
@@ -464,9 +469,13 @@ export type AlternativeInvestment = {
    *
    * @remarks
    *
-   *  A true CUSIP consists of:  - A six-character identifier for the issuer (company, municipality, etc.). - A two-character identifier for the type of security (equity, debt, etc.) and the specific issue within the issuer.  - A single check digit.
+   *  A true CUSIP consists of:
+   *  - A six-character identifier for the issuer (company, municipality, etc.).
+   *  - A two-character identifier for the type of security (equity, debt, etc.) and the specific issue within the issuer.
+   *  - A single check digit.
    *
-   *  Many alternative investments assets do not have a true CUSIP.  In such cases, the system generates a synthetic CUSIP when the asset is created.
+   *  Many alternative investments assets do not have a true CUSIP.
+   *  In such cases, the system generates a synthetic CUSIP when the asset is created.
    */
   cusip?: string | undefined;
   /**
@@ -486,7 +495,10 @@ export type AlternativeInvestment = {
    *
    * @remarks
    *
-   *  An ISIN consists of:  - A two-letter country code.  - A nine-character alphanumeric security identifier (National Securities Identifying Number or NSIN). - A single check digit.
+   *  An ISIN consists of:
+   *  - A two-letter country code.
+   *  - A nine-character alphanumeric security identifier (National Securities Identifying Number or NSIN).
+   *  - A single check digit.
    *
    *  Not all alternative investment assets have an ISIN.
    */
@@ -522,7 +534,13 @@ export type AlternativeInvestment = {
     | null
     | undefined;
   /**
-   * The system-generated resource name of the alternative investment asset.  Format: assets/{asset}/alternativeInvestment   Note that `{asset}` will be the `asset_id` value.
+   * The system-generated resource name of the alternative investment asset.
+   *
+   * @remarks
+   *
+   *  Format: assets/{asset}/alternativeInvestment
+   *
+   *  Note that `{asset}` will be the `asset_id` value.
    */
   name?: string | undefined;
   /**
@@ -538,7 +556,7 @@ export type AlternativeInvestment = {
    */
   preIpoCompanyId?: string | undefined;
   /**
-   * Indicates the current state of the asset record.  The record state identifies which record types the asset allows.
+   * Indicates the current state of the asset record. The record state identifies which record types the asset allows.
    */
   recordState?: RecordStateOpen | undefined;
   /**
@@ -558,7 +576,7 @@ export type AlternativeInvestment = {
    */
   reinvestmentDistributionAllowed?: boolean | undefined;
   /**
-   * Indicates whether retirement accounts (ex: IRA) are eligible to hold the asset. - If `TRUE` then retirement accounts are eligible to hold the asset.  - If `FALSE` then retirement accounts are not eligible to hold the asset.
+   * Indicates whether retirement accounts (ex: IRA) are eligible to hold the asset. - If `TRUE` then retirement accounts are eligible to hold the asset. - If `FALSE` then retirement accounts are not eligible to hold the asset.
    */
   retirementEligible?: boolean | undefined;
   /**

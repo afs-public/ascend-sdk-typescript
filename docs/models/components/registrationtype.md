@@ -39,4 +39,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `CustodialRegistration`                        | CUSTODIAL_REGISTRATION                         |
 | `FuturesRegistration`                          | FUTURES_REGISTRATION                           |
 | `CustodialRothIraRegistration`                 | CUSTODIAL_ROTH_IRA_REGISTRATION                |
+| `HoldingsGroupRegistration`                    | HOLDINGS_GROUP_REGISTRATION                    |
 | -                                              | `Unrecognized<string>`                         |

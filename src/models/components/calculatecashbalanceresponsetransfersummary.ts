@@ -39,6 +39,7 @@ export enum CalculateCashBalanceResponseTransferSummaryMechanism {
   Tpj = "TPJ",
   Wire = "WIRE",
   ExternalAch = "EXTERNAL_ACH",
+  HoldingsGroup = "HOLDINGS_GROUP",
 }
 /**
  * The mechanism of the transfer.

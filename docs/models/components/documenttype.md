@@ -129,4 +129,5 @@ This is an open enum. Unrecognized values will be captured as the `Unrecognized<
 | `OptionsAgreement`                           | OPTIONS_AGREEMENT                            |
 | `StateWaiverForm`                            | STATE_WAIVER_FORM                            |
 | `AltsSubscriptionAgreement`                  | ALTS_SUBSCRIPTION_AGREEMENT                  |
+| `ChangeOfBeneficiaryDesignationForm`         | CHANGE_OF_BENEFICIARY_DESIGNATION_FORM       |
 | -                                            | `Unrecognized<string>`                       |

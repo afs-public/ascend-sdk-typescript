@@ -1,6 +1,6 @@
 # EstimatedNetAmount
 
-The estimated net notional amount involved in an order of the given quantity, capacity, and limit price. This will be the sum of the estimated gross amount and accrued interest, rounded to two decimal places. (For orders in the principal capacity, this total will include mark-up/mark-down price adjustments.)
+The estimated net transaction amount for the given quantity, capacity, and limit price, including accrued interest and, for principal-capacity orders, mark-up/mark-down price adjustments. This total is rounded to two decimal places and already reflects the applicable principal-factor adjustment; do not apply the factor again.
 
 ## Example Usage
 

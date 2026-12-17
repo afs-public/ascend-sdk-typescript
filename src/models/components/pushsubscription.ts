@@ -59,6 +59,10 @@ export type PushSubscription = {
    */
   correspondentId?: string | undefined;
   /**
+   * The time at which the subscription was created
+   */
+  createTime?: Date | null | undefined;
+  /**
    * The user-defined name for the subscription
    */
   displayName?: string | undefined;
@@ -187,6 +191,9 @@ export const PushSubscription$inboundSchema: z.ZodType<
   account_group_id: z.string().optional(),
   client_id: z.string().optional(),
   correspondent_id: z.string().optional(),
+  create_time: z.nullable(
+    z.string().datetime({ offset: true }).transform(v => new Date(v)),
+  ).optional(),
   display_name: z.string().optional(),
   event_types: z.array(z.string()).optional(),
   http_callback: z.nullable(z.lazy(() => HttpCallback$inboundSchema))
@@ -200,6 +207,7 @@ export const PushSubscription$inboundSchema: z.ZodType<
     "account_group_id": "accountGroupId",
     "client_id": "clientId",
     "correspondent_id": "correspondentId",
+    "create_time": "createTime",
     "display_name": "displayName",
     "event_types": "eventTypes",
     "http_callback": "httpCallback",
@@ -212,6 +220,7 @@ export type PushSubscription$Outbound = {
   account_group_id?: string | undefined;
   client_id?: string | undefined;
   correspondent_id?: string | undefined;
+  create_time?: string | null | undefined;
   display_name?: string | undefined;
   event_types?: Array<string> | undefined;
   http_callback?: HttpCallback$Outbound | null | undefined;
@@ -230,6 +239,7 @@ export const PushSubscription$outboundSchema: z.ZodType<
   accountGroupId: z.string().optional(),
   clientId: z.string().optional(),
   correspondentId: z.string().optional(),
+  createTime: z.nullable(z.date().transform(v => v.toISOString())).optional(),
   displayName: z.string().optional(),
   eventTypes: z.array(z.string()).optional(),
   httpCallback: z.nullable(z.lazy(() => HttpCallback$outboundSchema))
@@ -243,6 +253,7 @@ export const PushSubscription$outboundSchema: z.ZodType<
     accountGroupId: "account_group_id",
     clientId: "client_id",
     correspondentId: "correspondent_id",
+    createTime: "create_time",
     displayName: "display_name",
     eventTypes: "event_types",
     httpCallback: "http_callback",

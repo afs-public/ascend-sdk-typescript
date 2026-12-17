@@ -48,6 +48,86 @@ export enum BeneficiaryEntityType {
 export type BeneficiaryEntityTypeOpen = OpenEnum<typeof BeneficiaryEntityType>;
 
 /**
+ * Identification expiration date
+ */
+export type BeneficiaryExpirationDate = {
+  /**
+   * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
+   */
+  day?: number | undefined;
+  /**
+   * Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+   */
+  month?: number | undefined;
+  /**
+   * Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.
+   */
+  year?: number | undefined;
+};
+
+/**
+ * Identification issue date
+ */
+export type BeneficiaryIssueDate = {
+  /**
+   * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
+   */
+  day?: number | undefined;
+  /**
+   * Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+   */
+  month?: number | undefined;
+  /**
+   * Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.
+   */
+  year?: number | undefined;
+};
+
+/**
+ * Identification type
+ */
+export enum BeneficiaryType {
+  IdentificationTypeUnspecified = "IDENTIFICATION_TYPE_UNSPECIFIED",
+  Passport = "PASSPORT",
+  NationalId = "NATIONAL_ID",
+  DriversLicense = "DRIVERS_LICENSE",
+}
+/**
+ * Identification type
+ */
+export type BeneficiaryTypeOpen = OpenEnum<typeof BeneficiaryType>;
+
+/**
+ * Foreign identification for a beneficiary; required if birth_date and tax_id are not provided.
+ */
+export type BeneficiaryForeignIdentification = {
+  /**
+   * Identification expiration date
+   */
+  expirationDate?: BeneficiaryExpirationDate | null | undefined;
+  /**
+   * Denotes if the identification is a tax id or other
+   */
+  ftin?: boolean | null | undefined;
+  /**
+   * Identification number
+   */
+  identificationNumber?: string | undefined;
+  /**
+   * Identification issue date
+   */
+  issueDate?: BeneficiaryIssueDate | null | undefined;
+  /**
+   * Region of issuance must be provided as a two-character CLDR country code
+   */
+  issuingRegionCode?: string | undefined;
+  /**
+   * Identification type
+   */
+  type?: BeneficiaryTypeOpen | undefined;
+};
+
+/**
  * The object containing data for the purpose of delivery physical mailings to a party; Typically used for statements, account updates, tax documents, and other postal mailings; May also be used as an alternative identity verification address to personalAddress. Required fields within the `mailing_address` object include:
  *
  * @remarks
@@ -238,6 +318,10 @@ export type Beneficiary = {
    */
   familyName?: string | undefined;
   /**
+   * Foreign identification for a beneficiary; required if birth_date and tax_id are not provided.
+   */
+  foreignIdentification?: BeneficiaryForeignIdentification | null | undefined;
+  /**
    * The given name of a natural person; Conventionally known as 'first name' in most English-speaking countries.Required if the beneficiary is a natural person.
    */
   givenName?: string | undefined;
@@ -364,6 +448,249 @@ export namespace BeneficiaryEntityType$ {
   export const inboundSchema = BeneficiaryEntityType$inboundSchema;
   /** @deprecated use `BeneficiaryEntityType$outboundSchema` instead. */
   export const outboundSchema = BeneficiaryEntityType$outboundSchema;
+}
+
+/** @internal */
+export const BeneficiaryExpirationDate$inboundSchema: z.ZodType<
+  BeneficiaryExpirationDate,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/** @internal */
+export type BeneficiaryExpirationDate$Outbound = {
+  day?: number | undefined;
+  month?: number | undefined;
+  year?: number | undefined;
+};
+
+/** @internal */
+export const BeneficiaryExpirationDate$outboundSchema: z.ZodType<
+  BeneficiaryExpirationDate$Outbound,
+  z.ZodTypeDef,
+  BeneficiaryExpirationDate
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace BeneficiaryExpirationDate$ {
+  /** @deprecated use `BeneficiaryExpirationDate$inboundSchema` instead. */
+  export const inboundSchema = BeneficiaryExpirationDate$inboundSchema;
+  /** @deprecated use `BeneficiaryExpirationDate$outboundSchema` instead. */
+  export const outboundSchema = BeneficiaryExpirationDate$outboundSchema;
+  /** @deprecated use `BeneficiaryExpirationDate$Outbound` instead. */
+  export type Outbound = BeneficiaryExpirationDate$Outbound;
+}
+
+export function beneficiaryExpirationDateToJSON(
+  beneficiaryExpirationDate: BeneficiaryExpirationDate,
+): string {
+  return JSON.stringify(
+    BeneficiaryExpirationDate$outboundSchema.parse(beneficiaryExpirationDate),
+  );
+}
+
+export function beneficiaryExpirationDateFromJSON(
+  jsonString: string,
+): SafeParseResult<BeneficiaryExpirationDate, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => BeneficiaryExpirationDate$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'BeneficiaryExpirationDate' from JSON`,
+  );
+}
+
+/** @internal */
+export const BeneficiaryIssueDate$inboundSchema: z.ZodType<
+  BeneficiaryIssueDate,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/** @internal */
+export type BeneficiaryIssueDate$Outbound = {
+  day?: number | undefined;
+  month?: number | undefined;
+  year?: number | undefined;
+};
+
+/** @internal */
+export const BeneficiaryIssueDate$outboundSchema: z.ZodType<
+  BeneficiaryIssueDate$Outbound,
+  z.ZodTypeDef,
+  BeneficiaryIssueDate
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace BeneficiaryIssueDate$ {
+  /** @deprecated use `BeneficiaryIssueDate$inboundSchema` instead. */
+  export const inboundSchema = BeneficiaryIssueDate$inboundSchema;
+  /** @deprecated use `BeneficiaryIssueDate$outboundSchema` instead. */
+  export const outboundSchema = BeneficiaryIssueDate$outboundSchema;
+  /** @deprecated use `BeneficiaryIssueDate$Outbound` instead. */
+  export type Outbound = BeneficiaryIssueDate$Outbound;
+}
+
+export function beneficiaryIssueDateToJSON(
+  beneficiaryIssueDate: BeneficiaryIssueDate,
+): string {
+  return JSON.stringify(
+    BeneficiaryIssueDate$outboundSchema.parse(beneficiaryIssueDate),
+  );
+}
+
+export function beneficiaryIssueDateFromJSON(
+  jsonString: string,
+): SafeParseResult<BeneficiaryIssueDate, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => BeneficiaryIssueDate$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'BeneficiaryIssueDate' from JSON`,
+  );
+}
+
+/** @internal */
+export const BeneficiaryType$inboundSchema: z.ZodType<
+  BeneficiaryTypeOpen,
+  z.ZodTypeDef,
+  unknown
+> = z
+  .union([
+    z.nativeEnum(BeneficiaryType),
+    z.string().transform(catchUnrecognizedEnum),
+  ]);
+
+/** @internal */
+export const BeneficiaryType$outboundSchema: z.ZodType<
+  BeneficiaryTypeOpen,
+  z.ZodTypeDef,
+  BeneficiaryTypeOpen
+> = z.union([
+  z.nativeEnum(BeneficiaryType),
+  z.string().and(z.custom<Unrecognized<string>>()),
+]);
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace BeneficiaryType$ {
+  /** @deprecated use `BeneficiaryType$inboundSchema` instead. */
+  export const inboundSchema = BeneficiaryType$inboundSchema;
+  /** @deprecated use `BeneficiaryType$outboundSchema` instead. */
+  export const outboundSchema = BeneficiaryType$outboundSchema;
+}
+
+/** @internal */
+export const BeneficiaryForeignIdentification$inboundSchema: z.ZodType<
+  BeneficiaryForeignIdentification,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  expiration_date: z.nullable(
+    z.lazy(() => BeneficiaryExpirationDate$inboundSchema),
+  ).optional(),
+  ftin: z.nullable(z.boolean()).optional(),
+  identification_number: z.string().optional(),
+  issue_date: z.nullable(z.lazy(() => BeneficiaryIssueDate$inboundSchema))
+    .optional(),
+  issuing_region_code: z.string().optional(),
+  type: BeneficiaryType$inboundSchema.optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "expiration_date": "expirationDate",
+    "identification_number": "identificationNumber",
+    "issue_date": "issueDate",
+    "issuing_region_code": "issuingRegionCode",
+  });
+});
+
+/** @internal */
+export type BeneficiaryForeignIdentification$Outbound = {
+  expiration_date?: BeneficiaryExpirationDate$Outbound | null | undefined;
+  ftin?: boolean | null | undefined;
+  identification_number?: string | undefined;
+  issue_date?: BeneficiaryIssueDate$Outbound | null | undefined;
+  issuing_region_code?: string | undefined;
+  type?: string | undefined;
+};
+
+/** @internal */
+export const BeneficiaryForeignIdentification$outboundSchema: z.ZodType<
+  BeneficiaryForeignIdentification$Outbound,
+  z.ZodTypeDef,
+  BeneficiaryForeignIdentification
+> = z.object({
+  expirationDate: z.nullable(
+    z.lazy(() => BeneficiaryExpirationDate$outboundSchema),
+  ).optional(),
+  ftin: z.nullable(z.boolean()).optional(),
+  identificationNumber: z.string().optional(),
+  issueDate: z.nullable(z.lazy(() => BeneficiaryIssueDate$outboundSchema))
+    .optional(),
+  issuingRegionCode: z.string().optional(),
+  type: BeneficiaryType$outboundSchema.optional(),
+}).transform((v) => {
+  return remap$(v, {
+    expirationDate: "expiration_date",
+    identificationNumber: "identification_number",
+    issueDate: "issue_date",
+    issuingRegionCode: "issuing_region_code",
+  });
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace BeneficiaryForeignIdentification$ {
+  /** @deprecated use `BeneficiaryForeignIdentification$inboundSchema` instead. */
+  export const inboundSchema = BeneficiaryForeignIdentification$inboundSchema;
+  /** @deprecated use `BeneficiaryForeignIdentification$outboundSchema` instead. */
+  export const outboundSchema = BeneficiaryForeignIdentification$outboundSchema;
+  /** @deprecated use `BeneficiaryForeignIdentification$Outbound` instead. */
+  export type Outbound = BeneficiaryForeignIdentification$Outbound;
+}
+
+export function beneficiaryForeignIdentificationToJSON(
+  beneficiaryForeignIdentification: BeneficiaryForeignIdentification,
+): string {
+  return JSON.stringify(
+    BeneficiaryForeignIdentification$outboundSchema.parse(
+      beneficiaryForeignIdentification,
+    ),
+  );
+}
+
+export function beneficiaryForeignIdentificationFromJSON(
+  jsonString: string,
+): SafeParseResult<BeneficiaryForeignIdentification, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => BeneficiaryForeignIdentification$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'BeneficiaryForeignIdentification' from JSON`,
+  );
 }
 
 /** @internal */
@@ -678,6 +1005,9 @@ export const Beneficiary$inboundSchema: z.ZodType<
   entity_name: z.string().optional(),
   entity_type: BeneficiaryEntityType$inboundSchema.optional(),
   family_name: z.string().optional(),
+  foreign_identification: z.nullable(
+    z.lazy(() => BeneficiaryForeignIdentification$inboundSchema),
+  ).optional(),
   given_name: z.string().optional(),
   mailing_address: z.nullable(z.lazy(() => MailingAddress$inboundSchema))
     .optional(),
@@ -694,6 +1024,7 @@ export const Beneficiary$inboundSchema: z.ZodType<
     "entity_name": "entityName",
     "entity_type": "entityType",
     "family_name": "familyName",
+    "foreign_identification": "foreignIdentification",
     "given_name": "givenName",
     "mailing_address": "mailingAddress",
     "middle_names": "middleNames",
@@ -712,6 +1043,10 @@ export type Beneficiary$Outbound = {
   entity_name?: string | undefined;
   entity_type?: string | undefined;
   family_name?: string | undefined;
+  foreign_identification?:
+    | BeneficiaryForeignIdentification$Outbound
+    | null
+    | undefined;
   given_name?: string | undefined;
   mailing_address?: MailingAddress$Outbound | null | undefined;
   middle_names?: string | undefined;
@@ -734,6 +1069,9 @@ export const Beneficiary$outboundSchema: z.ZodType<
   entityName: z.string().optional(),
   entityType: BeneficiaryEntityType$outboundSchema.optional(),
   familyName: z.string().optional(),
+  foreignIdentification: z.nullable(
+    z.lazy(() => BeneficiaryForeignIdentification$outboundSchema),
+  ).optional(),
   givenName: z.string().optional(),
   mailingAddress: z.nullable(z.lazy(() => MailingAddress$outboundSchema))
     .optional(),
@@ -750,6 +1088,7 @@ export const Beneficiary$outboundSchema: z.ZodType<
     entityName: "entity_name",
     entityType: "entity_type",
     familyName: "family_name",
+    foreignIdentification: "foreign_identification",
     givenName: "given_name",
     mailingAddress: "mailing_address",
     middleNames: "middle_names",

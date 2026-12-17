@@ -15,11 +15,11 @@ export type AlternativeInvestmentsListAlternativeInvestmentsRequest = {
    */
   assetId: string;
   /**
-   * The maximum number of orders to return.  - Max value =100  - Values above 100 will be coerced to 100.  - If the specified value is greater than the number of orders, the service will return fewer than the specified value.  - If unspecified, at most 100 orders will be returned.
+   * The maximum number of orders to return. - Max value =100 - Values above 100 will be coerced to 100. - If the specified value is greater than the number of orders, the service will return fewer than the specified value. - If unspecified, at most 100 orders will be returned.
    */
   pageSize?: number | undefined;
   /**
-   * For pagination, provide the page token, received from a previous `ListAlternativeInvestments` call, to retrieve the subsequent page.  All other parameters provided to `ListAlternativeInvestments` must match the request that provided the page token.
+   * For pagination, provide the page token, received from a previous `ListAlternativeInvestments` call, to retrieve the subsequent page. All other parameters provided to `ListAlternativeInvestments` must match the request that provided the page token.
    */
   pageToken?: string | undefined;
   /**

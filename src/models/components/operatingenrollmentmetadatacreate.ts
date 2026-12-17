@@ -49,6 +49,7 @@ export enum OperatingPurpose {
   Settlement = "SETTLEMENT",
   TransferLocation = "TRANSFER_LOCATION",
   ControlDepository = "CONTROL_DEPOSITORY",
+  AveragePrice = "AVERAGE_PRICE",
 }
 /**
  * The purpose of the operating account.
@@ -64,7 +65,7 @@ export type OperatingEnrollmentMetadataCreate = {
    */
   operatingPurpose: OperatingPurposeOpen;
   /**
-   * Indicates whether the depository is foreign (true) or domestic (false). Used for CONTROL_DEPOSITORY operating purpose to determine FINRA COA code.
+   * Indicates whether the depository or settlement entity is foreign (true) or domestic (false). Used for CONTROL_DEPOSITORY, SAFEKEEPING_BOOK_ENTITY_DOMESTIC, and SETTLEMENT operating purposes to determine FINRA COA code. For firm SETTLEMENT accounts, when firm-coa-derivation-phase1 is enabled, true selects FINRA COA 57 (foreign); false, including an omitted value, selects FINRA COA 56 (domestic).
    */
   representsForeignEntity?: boolean | undefined;
   /**

@@ -24,7 +24,7 @@ export type AlternativeOrderCumulativeNotionalValue = {
 };
 
 /**
- * Identifies the distribution type for buy side orders (that is, when `side` value = `BUY`). - Orders will be rejected if the alternative investment asset does not allow the requested distribution type. - Not relevant for sell orders (that is, when `side` value = `SELL`). - Confirm the asset’s `cash_distribution_allowed` and `reinvestment_distribution_allowed` properties to know what it allows.
+ * Identifies the distribution type for buy side orders (that is, when `side` value = `BUY`). - Orders will be rejected if the alternative investment asset does not allow the requested distribution type. - Must not be set for sell orders (that is, when `side` value = `SELL`). - Confirm the asset’s `cash_distribution_allowed` and `reinvestment_distribution_allowed` properties to know what it allows.
  */
 export enum AlternativeOrderDistributionType {
   DistributionTypeUnspecified = "DISTRIBUTION_TYPE_UNSPECIFIED",
@@ -32,7 +32,7 @@ export enum AlternativeOrderDistributionType {
   Reinvestment = "REINVESTMENT",
 }
 /**
- * Identifies the distribution type for buy side orders (that is, when `side` value = `BUY`). - Orders will be rejected if the alternative investment asset does not allow the requested distribution type. - Not relevant for sell orders (that is, when `side` value = `SELL`). - Confirm the asset’s `cash_distribution_allowed` and `reinvestment_distribution_allowed` properties to know what it allows.
+ * Identifies the distribution type for buy side orders (that is, when `side` value = `BUY`). - Orders will be rejected if the alternative investment asset does not allow the requested distribution type. - Must not be set for sell orders (that is, when `side` value = `SELL`). - Confirm the asset’s `cash_distribution_allowed` and `reinvestment_distribution_allowed` properties to know what it allows.
  */
 export type AlternativeOrderDistributionTypeOpen = OpenEnum<
   typeof AlternativeOrderDistributionType
@@ -92,7 +92,7 @@ export type AlternativeOrderOrderStatusOpen = OpenEnum<
 >;
 
 /**
- * The requested quantity of shares for the order. - Orders can specify only one of `full`, `notional_value`, or `quantity`. - Only relevant to redemption orders. - The value must be positive. - Note that the issuer may allow only an order for less than the requested quantity.
+ * The requested quantity of shares for the order. - Orders can specify only one of `full`, `notional_value`, or `quantity`. - May only be set for redemption orders. - The value must be positive. - Note that the issuer may allow only an order for less than the requested quantity.
  */
 export type AlternativeOrderQuantity = {
   /**
@@ -168,7 +168,7 @@ export type AlternativeOrder = {
    */
   currencyCode?: string | undefined;
   /**
-   * Identifies the distribution type for buy side orders (that is, when `side` value = `BUY`). - Orders will be rejected if the alternative investment asset does not allow the requested distribution type. - Not relevant for sell orders (that is, when `side` value = `SELL`). - Confirm the asset’s `cash_distribution_allowed` and `reinvestment_distribution_allowed` properties to know what it allows.
+   * Identifies the distribution type for buy side orders (that is, when `side` value = `BUY`). - Orders will be rejected if the alternative investment asset does not allow the requested distribution type. - Must not be set for sell orders (that is, when `side` value = `SELL`). - Confirm the asset’s `cash_distribution_allowed` and `reinvestment_distribution_allowed` properties to know what it allows.
    */
   distributionType?: AlternativeOrderDistributionTypeOpen | undefined;
   /**
@@ -176,7 +176,7 @@ export type AlternativeOrder = {
    */
   filledQuantity?: AlternativeOrderFilledQuantity | null | undefined;
   /**
-   * Indicates whether this order is for a full redemption (as in, all shares redeemed). - Orders can specify only one of `full`, `notional_value`, or `quantity`. - Note that the issuer may allow only partial redemption. - Not relevant to subscription orders.
+   * Indicates whether this order is for a full redemption (as in, all shares redeemed). - Orders can specify only one of `full`, `notional_value`, or `quantity`. - Note that the issuer may allow only partial redemption. - Must not be set for subscription orders.
    */
   full?: boolean | undefined;
   /**
@@ -210,7 +210,7 @@ export type AlternativeOrder = {
    */
   orderStatus?: AlternativeOrderOrderStatusOpen | undefined;
   /**
-   * The requested quantity of shares for the order. - Orders can specify only one of `full`, `notional_value`, or `quantity`. - Only relevant to redemption orders. - The value must be positive. - Note that the issuer may allow only an order for less than the requested quantity.
+   * The requested quantity of shares for the order. - Orders can specify only one of `full`, `notional_value`, or `quantity`. - May only be set for redemption orders. - The value must be positive. - Note that the issuer may allow only an order for less than the requested quantity.
    */
   quantity?: AlternativeOrderQuantity | null | undefined;
   /**

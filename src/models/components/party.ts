@@ -12,6 +12,17 @@ import {
 } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  AccountsEmploymentBusinessIndustrialClassification$inboundSchema,
+  AccountsEmploymentBusinessIndustrialClassification$outboundSchema,
+  AccountsEmploymentBusinessIndustrialClassificationOpen,
+} from "./accountsemploymentbusinessindustrialclassification.js";
+import {
+  FinancialSource,
+  FinancialSource$inboundSchema,
+  FinancialSource$Outbound,
+  FinancialSource$outboundSchema,
+} from "./financialsource.js";
 
 /**
  * Delivery method instruction for CFTC documents for a given Party record; Defaults to `DIGITAL` on futures account creation Only applies to CFTC regulated accounts
@@ -649,10 +660,6 @@ export type PartyLegalEntity = {
    */
   taxFormId?: string | undefined;
   /**
-   * The full U.S. tax ID for a related entity; Must be provided with `EIN` tax ID type
-   */
-  taxId?: string | undefined;
-  /**
    * The last four characters of the related person's tax identifier; Masked/truncated to "last four" in most usage contexts to preserve data privacy.
    */
   taxIdLastFour?: string | undefined;
@@ -797,6 +804,12 @@ export type PartyEmploymentStatusOpen = OpenEnum<typeof PartyEmploymentStatus>;
  * Object containing information pertaining to a investor's current employer including the name, address, and duration of employment.
  */
 export type PartyEmployment = {
+  /**
+   * The Standard Industrial Classification (SIC) division of the industry the person works or worked in; May accompany any `employment_status`; Distinct from `LegalEntity.business_industrial_classification`, which classifies a legal entity on the same account
+   */
+  businessIndustrialClassification?:
+    | AccountsEmploymentBusinessIndustrialClassificationOpen
+    | undefined;
   /**
    * The business name of an investor's employer.
    */
@@ -1626,13 +1639,13 @@ export type PartyLegalNaturalPerson = {
    */
   politicallyExposedOrganization?: string | undefined;
   /**
+   * Describes the origins of the person's accumulated assets for KYC purposes; Each entry names one source category with an optional elaboration; For foreign persons, `natural_person_fdd` also captures this as free text
+   */
+  sourcesOfWealth?: Array<FinancialSource> | undefined;
+  /**
    * Unique identifier for the tax form associated with this legal natural person. This identifier is assigned after successful consent to tax certification
    */
   taxFormId?: string | undefined;
-  /**
-   * The full U.S. tax ID for a related person; Must be provided with `ITIN` or `SSN` tax ID type
-   */
-  taxId?: string | undefined;
   /**
    * The last four characters of the related person's tax identifier; Masked/truncated to "last four" in most usage contexts to preserve data privacy.
    */
@@ -3127,7 +3140,6 @@ export const PartyLegalEntity$inboundSchema: z.ZodType<
   related_document_ids: z.array(z.string()).optional(),
   revocable_trust: z.boolean().optional(),
   tax_form_id: z.string().optional(),
-  tax_id: z.string().optional(),
   tax_id_last_four: z.string().optional(),
   tax_id_type: PartyTaxIdType$inboundSchema.optional(),
   tax_profile: z.nullable(z.lazy(() => PartyTaxProfile$inboundSchema))
@@ -3163,7 +3175,6 @@ export const PartyLegalEntity$inboundSchema: z.ZodType<
     "related_document_ids": "relatedDocumentIds",
     "revocable_trust": "revocableTrust",
     "tax_form_id": "taxFormId",
-    "tax_id": "taxId",
     "tax_id_last_four": "taxIdLastFour",
     "tax_id_type": "taxIdType",
     "tax_profile": "taxProfile",
@@ -3203,7 +3214,6 @@ export type PartyLegalEntity$Outbound = {
   related_document_ids?: Array<string> | undefined;
   revocable_trust?: boolean | undefined;
   tax_form_id?: string | undefined;
-  tax_id?: string | undefined;
   tax_id_last_four?: string | undefined;
   tax_id_type?: string | undefined;
   tax_profile?: PartyTaxProfile$Outbound | null | undefined;
@@ -3252,7 +3262,6 @@ export const PartyLegalEntity$outboundSchema: z.ZodType<
   relatedDocumentIds: z.array(z.string()).optional(),
   revocableTrust: z.boolean().optional(),
   taxFormId: z.string().optional(),
-  taxId: z.string().optional(),
   taxIdLastFour: z.string().optional(),
   taxIdType: PartyTaxIdType$outboundSchema.optional(),
   taxProfile: z.nullable(z.lazy(() => PartyTaxProfile$outboundSchema))
@@ -3288,7 +3297,6 @@ export const PartyLegalEntity$outboundSchema: z.ZodType<
     relatedDocumentIds: "related_document_ids",
     revocableTrust: "revocable_trust",
     taxFormId: "tax_form_id",
-    taxId: "tax_id",
     taxIdLastFour: "tax_id_last_four",
     taxIdType: "tax_id_type",
     taxProfile: "tax_profile",
@@ -3578,6 +3586,8 @@ export const PartyEmployment$inboundSchema: z.ZodType<
   z.ZodTypeDef,
   unknown
 > = z.object({
+  business_industrial_classification:
+    AccountsEmploymentBusinessIndustrialClassification$inboundSchema.optional(),
   employer: z.string().optional(),
   employer_address: z.nullable(z.lazy(() => PartyEmployerAddress$inboundSchema))
     .optional(),
@@ -3587,6 +3597,7 @@ export const PartyEmployment$inboundSchema: z.ZodType<
   start_year: z.number().int().optional(),
 }).transform((v) => {
   return remap$(v, {
+    "business_industrial_classification": "businessIndustrialClassification",
     "employer_address": "employerAddress",
     "employment_id": "employmentId",
     "employment_status": "employmentStatus",
@@ -3596,6 +3607,7 @@ export const PartyEmployment$inboundSchema: z.ZodType<
 
 /** @internal */
 export type PartyEmployment$Outbound = {
+  business_industrial_classification?: string | undefined;
   employer?: string | undefined;
   employer_address?: PartyEmployerAddress$Outbound | null | undefined;
   employment_id?: string | undefined;
@@ -3610,6 +3622,9 @@ export const PartyEmployment$outboundSchema: z.ZodType<
   z.ZodTypeDef,
   PartyEmployment
 > = z.object({
+  businessIndustrialClassification:
+    AccountsEmploymentBusinessIndustrialClassification$outboundSchema
+      .optional(),
   employer: z.string().optional(),
   employerAddress: z.nullable(z.lazy(() => PartyEmployerAddress$outboundSchema))
     .optional(),
@@ -3619,6 +3634,7 @@ export const PartyEmployment$outboundSchema: z.ZodType<
   startYear: z.number().int().optional(),
 }).transform((v) => {
   return remap$(v, {
+    businessIndustrialClassification: "business_industrial_classification",
     employerAddress: "employer_address",
     employmentId: "employment_id",
     employmentStatus: "employment_status",
@@ -5440,8 +5456,8 @@ export const PartyLegalNaturalPerson$inboundSchema: z.ZodType<
     .optional(),
   politically_exposed_immediate_family_names: z.array(z.string()).optional(),
   politically_exposed_organization: z.string().optional(),
+  sources_of_wealth: z.array(FinancialSource$inboundSchema).optional(),
   tax_form_id: z.string().optional(),
-  tax_id: z.string().optional(),
   tax_id_last_four: z.string().optional(),
   tax_id_type: PartyLegalNaturalPersonTaxIdType$inboundSchema.optional(),
   tax_profile: z.nullable(
@@ -5479,8 +5495,8 @@ export const PartyLegalNaturalPerson$inboundSchema: z.ZodType<
     "politically_exposed_immediate_family_names":
       "politicallyExposedImmediateFamilyNames",
     "politically_exposed_organization": "politicallyExposedOrganization",
+    "sources_of_wealth": "sourcesOfWealth",
     "tax_form_id": "taxFormId",
-    "tax_id": "taxId",
     "tax_id_last_four": "taxIdLastFour",
     "tax_id_type": "taxIdType",
     "tax_profile": "taxProfile",
@@ -5527,8 +5543,8 @@ export type PartyLegalNaturalPerson$Outbound = {
   personal_address?: PartyPersonalAddress$Outbound | null | undefined;
   politically_exposed_immediate_family_names?: Array<string> | undefined;
   politically_exposed_organization?: string | undefined;
+  sources_of_wealth?: Array<FinancialSource$Outbound> | undefined;
   tax_form_id?: string | undefined;
-  tax_id?: string | undefined;
   tax_id_last_four?: string | undefined;
   tax_id_type?: string | undefined;
   tax_profile?: PartyLegalNaturalPersonTaxProfile$Outbound | null | undefined;
@@ -5584,8 +5600,8 @@ export const PartyLegalNaturalPerson$outboundSchema: z.ZodType<
     .optional(),
   politicallyExposedImmediateFamilyNames: z.array(z.string()).optional(),
   politicallyExposedOrganization: z.string().optional(),
+  sourcesOfWealth: z.array(FinancialSource$outboundSchema).optional(),
   taxFormId: z.string().optional(),
-  taxId: z.string().optional(),
   taxIdLastFour: z.string().optional(),
   taxIdType: PartyLegalNaturalPersonTaxIdType$outboundSchema.optional(),
   taxProfile: z.nullable(
@@ -5623,8 +5639,8 @@ export const PartyLegalNaturalPerson$outboundSchema: z.ZodType<
     politicallyExposedImmediateFamilyNames:
       "politically_exposed_immediate_family_names",
     politicallyExposedOrganization: "politically_exposed_organization",
+    sourcesOfWealth: "sources_of_wealth",
     taxFormId: "tax_form_id",
-    taxId: "tax_id",
     taxIdLastFour: "tax_id_last_four",
     taxIdType: "tax_id_type",
     taxProfile: "tax_profile",

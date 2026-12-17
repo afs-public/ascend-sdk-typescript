@@ -47,7 +47,7 @@ export type OrderCostPreviewResponseBrokerCapacityOpen = OpenEnum<
 >;
 
 /**
- * The estimated total of accrued interest that would be exchanged in an order of the given quantity
+ * The estimated accrued-interest dollar amount exchanged for the given quantity. This amount already reflects the applicable principal-factor adjustment; do not apply the factor again.
  */
 export type EstimatedAccruedInterest = {
   /**
@@ -57,7 +57,7 @@ export type EstimatedAccruedInterest = {
 };
 
 /**
- * The principal amount involved, which is the notional value of the underlying assets that would be exchanged for the given quantity
+ * The estimated principal amount exchanged for the given quantity and limit price, excluding accrued interest. This dollar amount already reflects the applicable principal factor; do not apply the factor again.
  */
 export type EstimatedGrossAmount = {
   /**
@@ -67,7 +67,7 @@ export type EstimatedGrossAmount = {
 };
 
 /**
- * Customer disclosure of the estimated gross credit (fee / markup) amount retained by broker based given the price adjustment schedule configured for orders executed in a principal capacity for a given quantity, and limit price. This amount is priced into the estimated_gross_credit_amount and is not separately charged explicitly.
+ * Customer disclosure of the estimated gross credit (fee / markup) retained by the broker under the price adjustment schedule for a principal-capacity order of the given quantity and limit price. This dollar amount already reflects the applicable principal factor. Do not apply the factor again or add this disclosure amount to estimated_net_amount as an additional charge.
  */
 export type EstimatedGrossCreditAmount = {
   /**
@@ -77,7 +77,7 @@ export type EstimatedGrossCreditAmount = {
 };
 
 /**
- * The estimated net notional amount involved in an order of the given quantity, capacity, and limit price. This will be the sum of the estimated gross amount and accrued interest, rounded to two decimal places. (For orders in the principal capacity, this total will include mark-up/mark-down price adjustments.)
+ * The estimated net transaction amount for the given quantity, capacity, and limit price, including accrued interest and, for principal-capacity orders, mark-up/mark-down price adjustments. This total is rounded to two decimal places and already reflects the applicable principal-factor adjustment; do not apply the factor again.
  */
 export type EstimatedNetAmount = {
   /**
@@ -141,7 +141,7 @@ export type OrderCostPreviewResponseLimitPrice = {
 };
 
 /**
- * The quantity of the designated asset that would be ordered. For Fixed Income: Expressed in the par (face-value) amount and may not exceed two decimal places for USD-based currencies.
+ * The quantity of the designated asset that would be ordered. For Fixed Income: Expressed in the original par (face-value) amount, before principal-factor adjustment, and may not exceed two decimal places for USD-based currencies.
  */
 export type OrderCostPreviewResponseQuantity = {
   /**
@@ -151,7 +151,7 @@ export type OrderCostPreviewResponseQuantity = {
 };
 
 /**
- * Preview of estimated costs for a chosen quantity, asset, capacity, and limit price
+ * Preview of estimated costs for a chosen quantity, asset, capacity, and limit price. The dollar estimates already reflect the applicable principal-factor adjustment. For TIPS, the adjustment uses the index ratio for the trade's settlement date; for pay-down bonds, it uses the current principal factor. Use the returned amounts without applying another principal-factor multiplier. Quantity remains original face value and limit price remains percent of par.
  */
 export type OrderCostPreviewResponse = {
   /**
@@ -171,19 +171,19 @@ export type OrderCostPreviewResponse = {
    */
   brokerCapacity?: OrderCostPreviewResponseBrokerCapacityOpen | undefined;
   /**
-   * The estimated total of accrued interest that would be exchanged in an order of the given quantity
+   * The estimated accrued-interest dollar amount exchanged for the given quantity. This amount already reflects the applicable principal-factor adjustment; do not apply the factor again.
    */
   estimatedAccruedInterest?: EstimatedAccruedInterest | null | undefined;
   /**
-   * The principal amount involved, which is the notional value of the underlying assets that would be exchanged for the given quantity
+   * The estimated principal amount exchanged for the given quantity and limit price, excluding accrued interest. This dollar amount already reflects the applicable principal factor; do not apply the factor again.
    */
   estimatedGrossAmount?: EstimatedGrossAmount | null | undefined;
   /**
-   * Customer disclosure of the estimated gross credit (fee / markup) amount retained by broker based given the price adjustment schedule configured for orders executed in a principal capacity for a given quantity, and limit price. This amount is priced into the estimated_gross_credit_amount and is not separately charged explicitly.
+   * Customer disclosure of the estimated gross credit (fee / markup) retained by the broker under the price adjustment schedule for a principal-capacity order of the given quantity and limit price. This dollar amount already reflects the applicable principal factor. Do not apply the factor again or add this disclosure amount to estimated_net_amount as an additional charge.
    */
   estimatedGrossCreditAmount?: EstimatedGrossCreditAmount | null | undefined;
   /**
-   * The estimated net notional amount involved in an order of the given quantity, capacity, and limit price. This will be the sum of the estimated gross amount and accrued interest, rounded to two decimal places. (For orders in the principal capacity, this total will include mark-up/mark-down price adjustments.)
+   * The estimated net transaction amount for the given quantity, capacity, and limit price, including accrued interest and, for principal-capacity orders, mark-up/mark-down price adjustments. This total is rounded to two decimal places and already reflects the applicable principal-factor adjustment; do not apply the factor again.
    */
   estimatedNetAmount?: EstimatedNetAmount | null | undefined;
   /**
@@ -199,7 +199,7 @@ export type OrderCostPreviewResponse = {
    */
   limitPrice?: OrderCostPreviewResponseLimitPrice | null | undefined;
   /**
-   * The quantity of the designated asset that would be ordered. For Fixed Income: Expressed in the par (face-value) amount and may not exceed two decimal places for USD-based currencies.
+   * The quantity of the designated asset that would be ordered. For Fixed Income: Expressed in the original par (face-value) amount, before principal-factor adjustment, and may not exceed two decimal places for USD-based currencies.
    */
   quantity?: OrderCostPreviewResponseQuantity | null | undefined;
   /**

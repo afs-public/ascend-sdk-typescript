@@ -335,6 +335,7 @@ const sdk = new Apexascend({ httpClient });
 * [updateInterestedParty](docs/sdks/accountmanagement/README.md#updateinterestedparty) - Update Interested Party
 * [deleteInterestedParty](docs/sdks/accountmanagement/README.md#deleteinterestedparty) - Delete Interested Party
 * [listAvailableRestrictions](docs/sdks/accountmanagement/README.md#listavailablerestrictions) - List Available Restrictions
+* [listRestrictions](docs/sdks/accountmanagement/README.md#listrestrictions) - List Restrictions
 * [createRestriction](docs/sdks/accountmanagement/README.md#createrestriction) - Create Restriction
 * [endRestriction](docs/sdks/accountmanagement/README.md#endrestriction) - End Restriction
 * [createNote](docs/sdks/accountmanagement/README.md#createnote) - Create Note (Account)
@@ -382,6 +383,11 @@ const sdk = new Apexascend({ httpClient });
 * [getAlternativeOrder](docs/sdks/alternativeorders/README.md#getalternativeorder) - Get Alternative Order
 * [retrievePendingInvestorActions](docs/sdks/alternativeorders/README.md#retrievependinginvestoractions) - Get Pending Investor Actions
 * [settleAlternativeOrder](docs/sdks/alternativeorders/README.md#settlealternativeorder) - Simulate Alternative Order Booking
+
+### [alternativeProspectiveOfferings](docs/sdks/alternativeprospectiveofferings/README.md)
+
+* [listAlternativeProspectiveOfferings](docs/sdks/alternativeprospectiveofferings/README.md#listalternativeprospectiveofferings) - List Prospective Offerings
+* [getAlternativeProspectiveOffering](docs/sdks/alternativeprospectiveofferings/README.md#getalternativeprospectiveoffering) - Get Prospective Offering
 
 
 ### [assets](docs/sdks/assets/README.md)
@@ -471,6 +477,39 @@ const sdk = new Apexascend({ httpClient });
 * [retrieveQuote](docs/sdks/fixedincomepricing/README.md#retrievequote) - Retrieve Quote
 * [retrieveFixedIncomeMarks](docs/sdks/fixedincomepricing/README.md#retrievefixedincomemarks) - Retrieve Fixed Income Marks
 
+### [holdingsGroupManagement](docs/sdks/holdingsgroupmanagement/README.md)
+
+* [createHoldingsGroup](docs/sdks/holdingsgroupmanagement/README.md#createholdingsgroup) - Create Holdings Group
+* [listHoldingsGroups](docs/sdks/holdingsgroupmanagement/README.md#listholdingsgroups) - List Holdings Groups
+* [getHoldingsGroup](docs/sdks/holdingsgroupmanagement/README.md#getholdingsgroup) - Get Holdings Group
+* [enrollHoldingsGroup](docs/sdks/holdingsgroupmanagement/README.md#enrollholdingsgroup) - Enroll Holdings Group
+* [listEntitlements](docs/sdks/holdingsgroupmanagement/README.md#listentitlements) - List Holdings Group Entitlements
+* [listRestrictions](docs/sdks/holdingsgroupmanagement/README.md#listrestrictions) - List Holdings Group Restrictions
+* [createRestriction](docs/sdks/holdingsgroupmanagement/README.md#createrestriction) - Create Holdings Group Restriction
+* [endRestriction](docs/sdks/holdingsgroupmanagement/README.md#endrestriction) - End Holdings Group Restriction
+* [closeHoldingsGroup](docs/sdks/holdingsgroupmanagement/README.md#closeholdingsgroup) - Close Holdings Group
+* [listAvailableEnrollments](docs/sdks/holdingsgroupmanagement/README.md#listavailableenrollments) - List Available Enrollments (by Holdings Group)
+* [listEnrollments](docs/sdks/holdingsgroupmanagement/README.md#listenrollments) - List Holdings Group Enrollments
+* [deactivateEnrollment](docs/sdks/holdingsgroupmanagement/README.md#deactivateenrollment) - Deactivate Enrollment (Holdings Group)
+
+### [holdingsGroupTransfers](docs/sdks/holdingsgrouptransfers/README.md)
+
+* [createHoldingsGroupDeposit](docs/sdks/holdingsgrouptransfers/README.md#createholdingsgroupdeposit) - Create Holdings Group Deposit
+* [getHoldingsGroupDeposit](docs/sdks/holdingsgrouptransfers/README.md#getholdingsgroupdeposit) - Get Holdings Group Deposit
+* [cancelHoldingsGroupDeposit](docs/sdks/holdingsgrouptransfers/README.md#cancelholdingsgroupdeposit) - Cancel Holdings Group Deposit
+* [createHoldingsGroupWithdrawal](docs/sdks/holdingsgrouptransfers/README.md#createholdingsgroupwithdrawal) - Create Holdings Group Withdrawal
+* [getHoldingsGroupWithdrawal](docs/sdks/holdingsgrouptransfers/README.md#getholdingsgroupwithdrawal) - Get Holdings Group Withdrawal
+* [cancelHoldingsGroupWithdrawal](docs/sdks/holdingsgrouptransfers/README.md#cancelholdingsgroupwithdrawal) - Cancel Holdings Group Withdrawal
+* [locateHoldingsGroupReport](docs/sdks/holdingsgrouptransfers/README.md#locateholdingsgroupreport) - Locate Holdings Group Report
+
+### [indicationOfInterests](docs/sdks/indicationofinterests/README.md)
+
+* [createIndicationOfInterest](docs/sdks/indicationofinterests/README.md#createindicationofinterest) - Create Indication of Interest
+* [listIndicationOfInterests](docs/sdks/indicationofinterests/README.md#listindicationofinterests) - List Indication of Interests
+* [getIndicationOfInterest](docs/sdks/indicationofinterests/README.md#getindicationofinterest) - Get Indication of Interest
+* [updateIndicationOfInterest](docs/sdks/indicationofinterests/README.md#updateindicationofinterest) - Update Indication of Interest
+* [deleteIndicationOfInterest](docs/sdks/indicationofinterests/README.md#deleteindicationofinterest) - Delete Indication of Interest
+
 ### [instantCashTransferICT](docs/sdks/instantcashtransferict/README.md)
 
 * [createIctDeposit](docs/sdks/instantcashtransferict/README.md#createictdeposit) - Create ICT Deposit
@@ -528,6 +567,7 @@ const sdk = new Apexascend({ httpClient });
 * [getOptionOrder](docs/sdks/optionorders/README.md#getoptionorder) - Get Option Order
 * [cancelOptionOrder](docs/sdks/optionorders/README.md#canceloptionorder) - Cancel Option Order
 * [setOptionExtraReportingData](docs/sdks/optionorders/README.md#setoptionextrareportingdata) - Set Option Extra Reporting Data
+* [reportRejectedOptionOrder](docs/sdks/optionorders/README.md#reportrejectedoptionorder) - Report Rejected Option Order
 
 ### [orders](docs/sdks/orders/README.md)
 
@@ -536,6 +576,7 @@ const sdk = new Apexascend({ httpClient });
 * [getOrder](docs/sdks/orders/README.md#getorder) - Get Order
 * [cancelOrder](docs/sdks/orders/README.md#cancelorder) - Cancel Order
 * [setExtraReportingData](docs/sdks/orders/README.md#setextrareportingdata) - Set Extra Reporting Data
+* [reportRejectedOrder](docs/sdks/orders/README.md#reportrejectedorder) - Report Rejected Order
 * [listCorrespondentOrders](docs/sdks/orders/README.md#listcorrespondentorders) - List Correspondent Orders
 
 ### [personManagement](docs/sdks/personmanagement/README.md)
@@ -572,6 +613,11 @@ const sdk = new Apexascend({ httpClient });
 ### [preIPONewsEvents](docs/sdks/preiponewsevents/README.md)
 
 * [listPreIpoCompanyNewsEvents](docs/sdks/preiponewsevents/README.md#listpreipocompanynewsevents) - List Pre IPO Company News Events
+
+### [preIPOPrices](docs/sdks/preipoprices/README.md)
+
+* [listPreIpoCompanyPrices](docs/sdks/preipoprices/README.md#listpreipocompanyprices) - List Pre IPO Company Prices
+* [getPreIpoCompanyPrice](docs/sdks/preipoprices/README.md#getpreipocompanyprice) - Get Pre IPO Company Price
 
 ### [preIPOResearchDocuments](docs/sdks/preiporesearchdocuments/README.md)
 
@@ -630,6 +676,10 @@ const sdk = new Apexascend({ httpClient });
 
 ### [testSimulation](docs/sdks/testsimulation/README.md)
 
+* [forceApproveHoldingsGroupDeposit](docs/sdks/testsimulation/README.md#forceapproveholdingsgroupdeposit) - Force Approve Holdings Group Deposit
+* [forceRejectHoldingsGroupDeposit](docs/sdks/testsimulation/README.md#forcerejectholdingsgroupdeposit) - Force Reject Holdings Group Deposit
+* [forceApproveHoldingsGroupWithdrawal](docs/sdks/testsimulation/README.md#forceapproveholdingsgroupwithdrawal) - Force Approve Holdings Group Withdrawal
+* [forceRejectHoldingsGroupWithdrawal](docs/sdks/testsimulation/README.md#forcerejectholdingsgroupwithdrawal) - Force Reject Holdings Group Withdrawal
 * [simulateCreateCheckDeposit](docs/sdks/testsimulation/README.md#simulatecreatecheckdeposit) - Simulate Check Deposit Creation
 * [forceApproveCheckDeposit](docs/sdks/testsimulation/README.md#forceapprovecheckdeposit) - Check Deposit Approval
 * [forceApproveAchDeposit](docs/sdks/testsimulation/README.md#forceapproveachdeposit) - ACH Deposit Approval

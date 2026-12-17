@@ -429,6 +429,8 @@ export enum FixedIncomeSubtype {
   Bill = "BILL",
   Note = "NOTE",
   Tips = "TIPS",
+  GeneralObligation = "GENERAL_OBLIGATION",
+  Revenue = "REVENUE",
 }
 /**
  * The type of treasury
@@ -537,9 +539,37 @@ export type NextCallDate = {
 };
 
 /**
+ * The price at which a callable bond can be redeemed on the next call date, as a percent of par (e.g. 102.5, never 1.025). Null if not callable.
+ */
+export type NextCallPrice = {
+  /**
+   * The decimal value, as a string; Refer to [Google’s Decimal type protocol buffer](https://github.com/googleapis/googleapis/blob/40203ca1880849480bbff7b8715491060bbccdf1/google/type/decimal.proto#L33) for details
+   */
+  value?: string | undefined;
+};
+
+/**
  * Date of next coupon payment
  */
 export type NextCouponDate = {
+  /**
+   * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
+   */
+  day?: number | undefined;
+  /**
+   * Month of a year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+   */
+  month?: number | undefined;
+  /**
+   * Year of the date. Must be from 1 to 9999, or 0 to specify a date without a year.
+   */
+  year?: number | undefined;
+};
+
+/**
+ * The original stated maturity date for a pre-refunded bond whose maturity_date holds the redemption date instead. Never overwrites maturity_date.
+ */
+export type OriginalMaturityDate = {
   /**
    * Day of a month. Must be from 1 to 31 and valid for the year and month, or 0 to specify a year by itself or a year and month where the day isn't significant.
    */
@@ -637,6 +667,14 @@ export type SpRatingDate = {
  */
 export type FixedIncome = {
   /**
+   * Whether the bond's interest income is subject to the Alternative Minimum Tax (AMT).
+   */
+  amtApplicable?: boolean | null | undefined;
+  /**
+   * Whether the bond is bank qualified. A bank qualified bond is a type of municipal bond that meets certain criteria allowing banks to deduct the interest costs of carrying the bond.
+   */
+  bankQualified?: boolean | null | undefined;
+  /**
    * The type of call
    */
   callType?: CallTypeOpen | undefined;
@@ -666,6 +704,10 @@ export type FixedIncome = {
    * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
    */
   duration?: Duration | null | undefined;
+  /**
+   * Whether the bond is a eurobond: a debt security issued in a currency other than that of the country or market in which it is issued, and cleared via Euroclear. May only be true when fixed_income_type is CORPORATE or CD.
+   */
+  eurobond?: boolean | null | undefined;
   /**
    * date of first coupon
    */
@@ -707,13 +749,29 @@ export type FixedIncome = {
    */
   maturityDate?: MaturityDate | null | undefined;
   /**
+   * Highest administrative subdivision (e.g. US state) of the issuing municipality, formatted as a two-letter USPS state abbreviation. Only specified for municipal bonds.
+   */
+  municipalAdministrativeArea?: string | undefined;
+  /**
+   * Whether a municipal bond is subject to US federal taxes. Only specified for municipal bonds.
+   */
+  municipalTaxableFederal?: boolean | null | undefined;
+  /**
    * The date of the next call
    */
   nextCallDate?: NextCallDate | null | undefined;
   /**
+   * The price at which a callable bond can be redeemed on the next call date, as a percent of par (e.g. 102.5, never 1.025). Null if not callable.
+   */
+  nextCallPrice?: NextCallPrice | null | undefined;
+  /**
    * Date of next coupon payment
    */
   nextCouponDate?: NextCouponDate | null | undefined;
+  /**
+   * The original stated maturity date for a pre-refunded bond whose maturity_date holds the redemption date instead. Never overwrites maturity_date.
+   */
+  originalMaturityDate?: OriginalMaturityDate | null | undefined;
   /**
    * The amount the issuer agrees to pay the investor upon maturity
    */
@@ -722,6 +780,10 @@ export type FixedIncome = {
    * Indicates whether the bond is perpetual
    */
   perpetual?: boolean | undefined;
+  /**
+   * Whether the bond is pre-refunded/escrowed to maturity. If true, maturity_date holds the redemption date, not the original stated maturity (see original_maturity_date).
+   */
+  preRefunded?: boolean | null | undefined;
   /**
    * The price at which fixed income security was issued as a percentage of par value in %
    */
@@ -735,9 +797,17 @@ export type FixedIncome = {
    */
   spRatingDate?: SpRatingDate | null | undefined;
   /**
+   * Whether the bond is a structured note: a debt security whose return is derived from an underlying asset, index, or embedded derivative rather than a conventional fixed coupon.
+   */
+  structuredNote?: boolean | null | undefined;
+  /**
    * The symbol for the issuer’s equity
    */
   underlyingSymbol?: string | undefined;
+  /**
+   * How the issuer will use the bond's proceeds.
+   */
+  useOfProceeds?: string | undefined;
 };
 
 /**
@@ -858,6 +928,7 @@ export enum PennyPilotIndicator {
   PennyPilotIndicatorUnspecified = "PENNY_PILOT_INDICATOR_UNSPECIFIED",
   PennyPilot = "PENNY_PILOT",
   NonPennyPilot = "NON_PENNY_PILOT",
+  PennyAllPrices = "PENNY_ALL_PRICES",
 }
 /**
  * The penny pilot indicator of the option
@@ -2330,6 +2401,56 @@ export function nextCallDateFromJSON(
 }
 
 /** @internal */
+export const NextCallPrice$inboundSchema: z.ZodType<
+  NextCallPrice,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  value: z.string().optional(),
+});
+
+/** @internal */
+export type NextCallPrice$Outbound = {
+  value?: string | undefined;
+};
+
+/** @internal */
+export const NextCallPrice$outboundSchema: z.ZodType<
+  NextCallPrice$Outbound,
+  z.ZodTypeDef,
+  NextCallPrice
+> = z.object({
+  value: z.string().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace NextCallPrice$ {
+  /** @deprecated use `NextCallPrice$inboundSchema` instead. */
+  export const inboundSchema = NextCallPrice$inboundSchema;
+  /** @deprecated use `NextCallPrice$outboundSchema` instead. */
+  export const outboundSchema = NextCallPrice$outboundSchema;
+  /** @deprecated use `NextCallPrice$Outbound` instead. */
+  export type Outbound = NextCallPrice$Outbound;
+}
+
+export function nextCallPriceToJSON(nextCallPrice: NextCallPrice): string {
+  return JSON.stringify(NextCallPrice$outboundSchema.parse(nextCallPrice));
+}
+
+export function nextCallPriceFromJSON(
+  jsonString: string,
+): SafeParseResult<NextCallPrice, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => NextCallPrice$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'NextCallPrice' from JSON`,
+  );
+}
+
+/** @internal */
 export const NextCouponDate$inboundSchema: z.ZodType<
   NextCouponDate,
   z.ZodTypeDef,
@@ -2382,6 +2503,66 @@ export function nextCouponDateFromJSON(
     jsonString,
     (x) => NextCouponDate$inboundSchema.parse(JSON.parse(x)),
     `Failed to parse 'NextCouponDate' from JSON`,
+  );
+}
+
+/** @internal */
+export const OriginalMaturityDate$inboundSchema: z.ZodType<
+  OriginalMaturityDate,
+  z.ZodTypeDef,
+  unknown
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/** @internal */
+export type OriginalMaturityDate$Outbound = {
+  day?: number | undefined;
+  month?: number | undefined;
+  year?: number | undefined;
+};
+
+/** @internal */
+export const OriginalMaturityDate$outboundSchema: z.ZodType<
+  OriginalMaturityDate$Outbound,
+  z.ZodTypeDef,
+  OriginalMaturityDate
+> = z.object({
+  day: z.number().int().optional(),
+  month: z.number().int().optional(),
+  year: z.number().int().optional(),
+});
+
+/**
+ * @internal
+ * @deprecated This namespace will be removed in future versions. Use schemas and types that are exported directly from this module.
+ */
+export namespace OriginalMaturityDate$ {
+  /** @deprecated use `OriginalMaturityDate$inboundSchema` instead. */
+  export const inboundSchema = OriginalMaturityDate$inboundSchema;
+  /** @deprecated use `OriginalMaturityDate$outboundSchema` instead. */
+  export const outboundSchema = OriginalMaturityDate$outboundSchema;
+  /** @deprecated use `OriginalMaturityDate$Outbound` instead. */
+  export type Outbound = OriginalMaturityDate$Outbound;
+}
+
+export function originalMaturityDateToJSON(
+  originalMaturityDate: OriginalMaturityDate,
+): string {
+  return JSON.stringify(
+    OriginalMaturityDate$outboundSchema.parse(originalMaturityDate),
+  );
+}
+
+export function originalMaturityDateFromJSON(
+  jsonString: string,
+): SafeParseResult<OriginalMaturityDate, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => OriginalMaturityDate$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'OriginalMaturityDate' from JSON`,
   );
 }
 
@@ -2581,6 +2762,8 @@ export const FixedIncome$inboundSchema: z.ZodType<
   z.ZodTypeDef,
   unknown
 > = z.object({
+  amt_applicable: z.nullable(z.boolean()).optional(),
+  bank_qualified: z.nullable(z.boolean()).optional(),
   call_type: CallType$inboundSchema.optional(),
   callable: z.boolean().optional(),
   convertible: z.boolean().optional(),
@@ -2588,6 +2771,7 @@ export const FixedIncome$inboundSchema: z.ZodType<
   coupon_rate: z.nullable(z.lazy(() => CouponRate$inboundSchema)).optional(),
   coupon_type: CouponType$inboundSchema.optional(),
   duration: z.nullable(z.lazy(() => Duration$inboundSchema)).optional(),
+  eurobond: z.nullable(z.boolean()).optional(),
   first_coupon_date: z.nullable(z.lazy(() => FirstCouponDate$inboundSchema))
     .optional(),
   fixed_income_status: FixedIncomeStatus$inboundSchema.optional(),
@@ -2601,20 +2785,32 @@ export const FixedIncome$inboundSchema: z.ZodType<
     .optional(),
   maturity_date: z.nullable(z.lazy(() => MaturityDate$inboundSchema))
     .optional(),
+  municipal_administrative_area: z.string().optional(),
+  municipal_taxable_federal: z.nullable(z.boolean()).optional(),
   next_call_date: z.nullable(z.lazy(() => NextCallDate$inboundSchema))
+    .optional(),
+  next_call_price: z.nullable(z.lazy(() => NextCallPrice$inboundSchema))
     .optional(),
   next_coupon_date: z.nullable(z.lazy(() => NextCouponDate$inboundSchema))
     .optional(),
+  original_maturity_date: z.nullable(
+    z.lazy(() => OriginalMaturityDate$inboundSchema),
+  ).optional(),
   par_value: z.nullable(z.lazy(() => ParValue$inboundSchema)).optional(),
   perpetual: z.boolean().optional(),
+  pre_refunded: z.nullable(z.boolean()).optional(),
   price_at_issuance: z.nullable(z.lazy(() => PriceAtIssuance$inboundSchema))
     .optional(),
   sp_rating: SpRating$inboundSchema.optional(),
   sp_rating_date: z.nullable(z.lazy(() => SpRatingDate$inboundSchema))
     .optional(),
+  structured_note: z.nullable(z.boolean()).optional(),
   underlying_symbol: z.string().optional(),
+  use_of_proceeds: z.string().optional(),
 }).transform((v) => {
   return remap$(v, {
+    "amt_applicable": "amtApplicable",
+    "bank_qualified": "bankQualified",
     "call_type": "callType",
     "coupon_frequency": "couponFrequency",
     "coupon_rate": "couponRate",
@@ -2627,18 +2823,27 @@ export const FixedIncome$inboundSchema: z.ZodType<
     "issue_size": "issueSize",
     "last_coupon_date": "lastCouponDate",
     "maturity_date": "maturityDate",
+    "municipal_administrative_area": "municipalAdministrativeArea",
+    "municipal_taxable_federal": "municipalTaxableFederal",
     "next_call_date": "nextCallDate",
+    "next_call_price": "nextCallPrice",
     "next_coupon_date": "nextCouponDate",
+    "original_maturity_date": "originalMaturityDate",
     "par_value": "parValue",
+    "pre_refunded": "preRefunded",
     "price_at_issuance": "priceAtIssuance",
     "sp_rating": "spRating",
     "sp_rating_date": "spRatingDate",
+    "structured_note": "structuredNote",
     "underlying_symbol": "underlyingSymbol",
+    "use_of_proceeds": "useOfProceeds",
   });
 });
 
 /** @internal */
 export type FixedIncome$Outbound = {
+  amt_applicable?: boolean | null | undefined;
+  bank_qualified?: boolean | null | undefined;
   call_type?: string | undefined;
   callable?: boolean | undefined;
   convertible?: boolean | undefined;
@@ -2646,6 +2851,7 @@ export type FixedIncome$Outbound = {
   coupon_rate?: CouponRate$Outbound | null | undefined;
   coupon_type?: string | undefined;
   duration?: Duration$Outbound | null | undefined;
+  eurobond?: boolean | null | undefined;
   first_coupon_date?: FirstCouponDate$Outbound | null | undefined;
   fixed_income_status?: string | undefined;
   fixed_income_subtype?: string | undefined;
@@ -2656,14 +2862,21 @@ export type FixedIncome$Outbound = {
   issuer?: string | undefined;
   last_coupon_date?: LastCouponDate$Outbound | null | undefined;
   maturity_date?: MaturityDate$Outbound | null | undefined;
+  municipal_administrative_area?: string | undefined;
+  municipal_taxable_federal?: boolean | null | undefined;
   next_call_date?: NextCallDate$Outbound | null | undefined;
+  next_call_price?: NextCallPrice$Outbound | null | undefined;
   next_coupon_date?: NextCouponDate$Outbound | null | undefined;
+  original_maturity_date?: OriginalMaturityDate$Outbound | null | undefined;
   par_value?: ParValue$Outbound | null | undefined;
   perpetual?: boolean | undefined;
+  pre_refunded?: boolean | null | undefined;
   price_at_issuance?: PriceAtIssuance$Outbound | null | undefined;
   sp_rating?: string | undefined;
   sp_rating_date?: SpRatingDate$Outbound | null | undefined;
+  structured_note?: boolean | null | undefined;
   underlying_symbol?: string | undefined;
+  use_of_proceeds?: string | undefined;
 };
 
 /** @internal */
@@ -2672,6 +2885,8 @@ export const FixedIncome$outboundSchema: z.ZodType<
   z.ZodTypeDef,
   FixedIncome
 > = z.object({
+  amtApplicable: z.nullable(z.boolean()).optional(),
+  bankQualified: z.nullable(z.boolean()).optional(),
   callType: CallType$outboundSchema.optional(),
   callable: z.boolean().optional(),
   convertible: z.boolean().optional(),
@@ -2679,6 +2894,7 @@ export const FixedIncome$outboundSchema: z.ZodType<
   couponRate: z.nullable(z.lazy(() => CouponRate$outboundSchema)).optional(),
   couponType: CouponType$outboundSchema.optional(),
   duration: z.nullable(z.lazy(() => Duration$outboundSchema)).optional(),
+  eurobond: z.nullable(z.boolean()).optional(),
   firstCouponDate: z.nullable(z.lazy(() => FirstCouponDate$outboundSchema))
     .optional(),
   fixedIncomeStatus: FixedIncomeStatus$outboundSchema.optional(),
@@ -2692,20 +2908,32 @@ export const FixedIncome$outboundSchema: z.ZodType<
     .optional(),
   maturityDate: z.nullable(z.lazy(() => MaturityDate$outboundSchema))
     .optional(),
+  municipalAdministrativeArea: z.string().optional(),
+  municipalTaxableFederal: z.nullable(z.boolean()).optional(),
   nextCallDate: z.nullable(z.lazy(() => NextCallDate$outboundSchema))
+    .optional(),
+  nextCallPrice: z.nullable(z.lazy(() => NextCallPrice$outboundSchema))
     .optional(),
   nextCouponDate: z.nullable(z.lazy(() => NextCouponDate$outboundSchema))
     .optional(),
+  originalMaturityDate: z.nullable(
+    z.lazy(() => OriginalMaturityDate$outboundSchema),
+  ).optional(),
   parValue: z.nullable(z.lazy(() => ParValue$outboundSchema)).optional(),
   perpetual: z.boolean().optional(),
+  preRefunded: z.nullable(z.boolean()).optional(),
   priceAtIssuance: z.nullable(z.lazy(() => PriceAtIssuance$outboundSchema))
     .optional(),
   spRating: SpRating$outboundSchema.optional(),
   spRatingDate: z.nullable(z.lazy(() => SpRatingDate$outboundSchema))
     .optional(),
+  structuredNote: z.nullable(z.boolean()).optional(),
   underlyingSymbol: z.string().optional(),
+  useOfProceeds: z.string().optional(),
 }).transform((v) => {
   return remap$(v, {
+    amtApplicable: "amt_applicable",
+    bankQualified: "bank_qualified",
     callType: "call_type",
     couponFrequency: "coupon_frequency",
     couponRate: "coupon_rate",
@@ -2718,13 +2946,20 @@ export const FixedIncome$outboundSchema: z.ZodType<
     issueSize: "issue_size",
     lastCouponDate: "last_coupon_date",
     maturityDate: "maturity_date",
+    municipalAdministrativeArea: "municipal_administrative_area",
+    municipalTaxableFederal: "municipal_taxable_federal",
     nextCallDate: "next_call_date",
+    nextCallPrice: "next_call_price",
     nextCouponDate: "next_coupon_date",
+    originalMaturityDate: "original_maturity_date",
     parValue: "par_value",
+    preRefunded: "pre_refunded",
     priceAtIssuance: "price_at_issuance",
     spRating: "sp_rating",
     spRatingDate: "sp_rating_date",
+    structuredNote: "structured_note",
     underlyingSymbol: "underlying_symbol",
+    useOfProceeds: "use_of_proceeds",
   });
 });
 

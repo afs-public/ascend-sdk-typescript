@@ -6,6 +6,8 @@ import { testSimulationForceApproveAchDeposit } from "../funcs/testSimulationFor
 import { testSimulationForceApproveAchWithdrawal } from "../funcs/testSimulationForceApproveAchWithdrawal.js";
 import { testSimulationForceApproveCashJournal } from "../funcs/testSimulationForceApproveCashJournal.js";
 import { testSimulationForceApproveCheckDeposit } from "../funcs/testSimulationForceApproveCheckDeposit.js";
+import { testSimulationForceApproveHoldingsGroupDeposit } from "../funcs/testSimulationForceApproveHoldingsGroupDeposit.js";
+import { testSimulationForceApproveHoldingsGroupWithdrawal } from "../funcs/testSimulationForceApproveHoldingsGroupWithdrawal.js";
 import { testSimulationForceApproveIctDeposit } from "../funcs/testSimulationForceApproveIctDeposit.js";
 import { testSimulationForceApproveIctWithdrawal } from "../funcs/testSimulationForceApproveIctWithdrawal.js";
 import { testSimulationForceApprovePositionJournal } from "../funcs/testSimulationForceApprovePositionJournal.js";
@@ -16,6 +18,8 @@ import { testSimulationForceNocAchWithdrawal } from "../funcs/testSimulationForc
 import { testSimulationForceRejectAchDeposit } from "../funcs/testSimulationForceRejectAchDeposit.js";
 import { testSimulationForceRejectAchWithdrawal } from "../funcs/testSimulationForceRejectAchWithdrawal.js";
 import { testSimulationForceRejectCashJournal } from "../funcs/testSimulationForceRejectCashJournal.js";
+import { testSimulationForceRejectHoldingsGroupDeposit } from "../funcs/testSimulationForceRejectHoldingsGroupDeposit.js";
+import { testSimulationForceRejectHoldingsGroupWithdrawal } from "../funcs/testSimulationForceRejectHoldingsGroupWithdrawal.js";
 import { testSimulationForceRejectIctDeposit } from "../funcs/testSimulationForceRejectIctDeposit.js";
 import { testSimulationForceRejectIctWithdrawal } from "../funcs/testSimulationForceRejectIctWithdrawal.js";
 import { testSimulationForceRejectPositionJournal } from "../funcs/testSimulationForceRejectPositionJournal.js";
@@ -32,6 +36,102 @@ import * as operations from "../models/operations/index.js";
 import { unwrapAsync } from "../types/fp.js";
 
 export class TestSimulation extends ClientSDK {
+  /**
+   * Force Approve Holdings Group Deposit
+   *
+   * @remarks
+   * Forces an approval on an existing Holdings Group deposit pending review - FOR TESTING
+   */
+  async forceApproveHoldingsGroupDeposit(
+    forceApproveHoldingsGroupDepositRequestCreate:
+      components.ForceApproveHoldingsGroupDepositRequestCreate,
+    holdingsGroupId: string,
+    depositId: string,
+    options?: RequestOptions,
+  ): Promise<
+    operations.HoldingsGroupDepositsForceApproveHoldingsGroupDepositResponse
+  > {
+    return unwrapAsync(testSimulationForceApproveHoldingsGroupDeposit(
+      this,
+      forceApproveHoldingsGroupDepositRequestCreate,
+      holdingsGroupId,
+      depositId,
+      options,
+    ));
+  }
+
+  /**
+   * Force Reject Holdings Group Deposit
+   *
+   * @remarks
+   * Forces a rejection on an existing Holdings Group deposit pending review - FOR TESTING
+   */
+  async forceRejectHoldingsGroupDeposit(
+    forceRejectHoldingsGroupDepositRequestCreate:
+      components.ForceRejectHoldingsGroupDepositRequestCreate,
+    holdingsGroupId: string,
+    depositId: string,
+    options?: RequestOptions,
+  ): Promise<
+    operations.HoldingsGroupDepositsForceRejectHoldingsGroupDepositResponse
+  > {
+    return unwrapAsync(testSimulationForceRejectHoldingsGroupDeposit(
+      this,
+      forceRejectHoldingsGroupDepositRequestCreate,
+      holdingsGroupId,
+      depositId,
+      options,
+    ));
+  }
+
+  /**
+   * Force Approve Holdings Group Withdrawal
+   *
+   * @remarks
+   * Forces an approval on an existing Holdings Group withdrawal pending review - FOR TESTING
+   */
+  async forceApproveHoldingsGroupWithdrawal(
+    forceApproveHoldingsGroupWithdrawalRequestCreate:
+      components.ForceApproveHoldingsGroupWithdrawalRequestCreate,
+    holdingsGroupId: string,
+    withdrawalId: string,
+    options?: RequestOptions,
+  ): Promise<
+    operations.HoldingsGroupWithdrawalsForceApproveHoldingsGroupWithdrawalResponse
+  > {
+    return unwrapAsync(testSimulationForceApproveHoldingsGroupWithdrawal(
+      this,
+      forceApproveHoldingsGroupWithdrawalRequestCreate,
+      holdingsGroupId,
+      withdrawalId,
+      options,
+    ));
+  }
+
+  /**
+   * Force Reject Holdings Group Withdrawal
+   *
+   * @remarks
+   * Forces a rejection on an existing Holdings Group withdrawal pending review - FOR TESTING
+   */
+  async forceRejectHoldingsGroupWithdrawal(
+    forceRejectHoldingsGroupWithdrawalRequestCreate:
+      components.ForceRejectHoldingsGroupWithdrawalRequestCreate,
+    holdingsGroupId: string,
+    withdrawalId: string,
+    options?: RequestOptions,
+  ): Promise<
+    operations.HoldingsGroupWithdrawalsForceRejectHoldingsGroupWithdrawalResponse
+  > {
+    return unwrapAsync(testSimulationForceRejectHoldingsGroupWithdrawal(
+      this,
+      forceRejectHoldingsGroupWithdrawalRequestCreate,
+      holdingsGroupId,
+      withdrawalId,
+      options,
+    ));
+  }
+
   /**
    * Simulate Check Deposit Creation
    *

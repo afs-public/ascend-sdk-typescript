@@ -299,7 +299,7 @@ export type LegalEntityUpdate = {
    */
   subjectToBackupWithholding?: boolean | undefined;
   /**
-   * The full U.S. tax ID for a related entity; Must be provided with `EIN` tax ID type
+   * The full U.S. tax ID for a related entity; Must be provided with `EIN` tax ID type; Input only - this field is omitted from all responses; reads return `tax_id_last_four` instead.
    */
   taxId?: string | undefined;
   /**
